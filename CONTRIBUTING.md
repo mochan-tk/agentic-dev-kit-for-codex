@@ -23,6 +23,10 @@ python3 -I -m compileall -q .github/scripts tests/conformance
 git diff --check
 ```
 
+Current release seals are generated from canonical distribution records. See
+[release lock maintenance](docs/distribution/release-lock.md) for regeneration,
+standalone pin verification and the reseal drill. Do not hand-edit the lock.
+
 The pinned Linux lint-tool installer used by CI is:
 
 ```sh

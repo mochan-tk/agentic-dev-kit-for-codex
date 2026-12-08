@@ -11,6 +11,15 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+
+# Source-repository checks share generated release seals. Standalone entrypoints
+# retain their embedded pins, verified separately by the product checker.
+_lock_spec = importlib.util.spec_from_file_location(
+    "release_lock", Path(__file__).with_name("release-lock.py"))
+release_lock = importlib.util.module_from_spec(_lock_spec)
+_lock_spec.loader.exec_module(release_lock)
+RELEASE_DIGESTS = release_lock.load(Path(__file__).resolve().parents[2])
+
 import tempfile
 import time
 
@@ -30,7 +39,7 @@ ADOPTION_README_EXPORT = {
     "source_blob": "45f522d80380d130d2894606fa41fa19dada2f3a",
     "sha256": "48fb7e3655acaf651a62ddb801e0a8586b2f991a262c6f633338e3d5a86d726b",
 }
-ADOPTION_README_SHA256 = "a3fb829b85281db8ae63a0cfdb3f9027197d9578edd6cf5c4d8e1c0a5f3fe893"
+ADOPTION_README_SHA256 = RELEASE_DIGESTS['.github/distribution/payload/README.md']
 # This single reviewed fixture adaptation has separate current-target evidence.
 # The immutable export still describes its original bytes, not the adapted file.
 CONNECTOR_FIXTURE_PATH = "tests/conformance/test_connector_validation.py"
@@ -47,12 +56,13 @@ CONNECTOR_FIXTURE_ADAPTATION = {
     "export_source_blob": "6b1cd8446b382c37157903fbdb0ffbd2556443db",
     "export_sha256": "3e03f1436d33fec448b23b3cc51b1a354c7f91cbdc3b5bf9f9a4f99c34ddd778",
     "export_mode": "100644",
-    "target_blob": "ad47d692250fab9263090d837eaa7a577bf6f018",
-    "target_sha256": "5ec3b5231ee75df9d34a1511e78cab93c3fc27f3dabd316189d859f105aee780",
+    "target_blob": RELEASE_DIGESTS['connector-fixture-blob'],
+    "target_sha256": RELEASE_DIGESTS['tests/conformance/test_connector_validation.py'],
     "target_mode": "100644",
     "scope": "copy-required-update-and-workflow-inputs-and-assert-complete-fixture"
 }
 TEST_MODULES = (
+    "test_release_lock.py",
     "test_prerequisites.py",
     "test_spec_handoff.py",
     "test_maintainer_map.py",
@@ -71,31 +81,31 @@ TEST_MODULES = (
 )
 # Exact current adaptations; the original export seal is never rewritten.
 WORKFLOW_EXPORT_DIGESTS = {
-    ".github/distribution/payload/.github/docs/agreements/retro-log.md": "a380733ac883fb8b5dfe9f82575a1b034202e41c5c6ea43a05230b3a868c2abb",
-    ".github/distribution/payload/.agents/skills/retro/SKILL.md": "4274e6b96b00d4b27f5d39500b798320d481833005376447cbfe5e4c8d6369c2",
-    ".github/distribution/payload/.github/ISSUE_TEMPLATE/ai-task.yml": "5e8a182ba6ecfd215cf040cdddaed977cfc519a123d23a55d5aca08eac11eaee",
-    ".github/distribution/payload/.agents/skills/plan-management/templates/task-body.md": "326c8118ea762c8f20e13c05ba1b3b7d8f4a4ca93f0a855fdc951d096ef5e2b5",
-    ".github/distribution/payload/.github/PULL_REQUEST_TEMPLATE.md": "ce0d238d6a75cf93b0a51df6481378183dafa440fddbe95b0be496c005e419ca",
-    ".github/distribution/payload/.agents/skills/verification/SKILL.md": "a0ad0f31e7632d719b345b0855838e5f9b205d3d802bcaeaf6c16b6e19066b02",
-    ".github/distribution/payload.v1.tsv": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756",
-    ".github/distribution/payload/.agents/skills/plan-management/SKILL.md": "e35eb719373451b7a8dbe3b3826f16ccb99acc9301d5ee726cbb6f42dac6d857",
-    ".github/distribution/payload/.agents/skills/project-onboarding/SKILL.md": "536a62a158784f78ca8b499b3dad0a8824bf543dc54fb7a9de8d6aa620b81629",
-    ".github/distribution/payload/.agents/skills/session-orchestration/SKILL.md": "913136aaf64bd1991a3b016224e0891726ab8febb403ebc0523757e2af9af8cf",
-    ".github/distribution/payload/.github/codex-instructions.md": "8618593cbad6bc2b17c7b0385efb6f2a6c60aa5ac8879e07031b8c523a464cd2",
-    ".github/distribution/payload/.github/scripts/check-task-ritual.sh": "99798f3eea2371d64e8f81744f10fb9b6cf54c404a1fa407a7e92fc0df80c792",
-    ".github/distribution/payload/.github/scripts/setup-project.sh": "4ff9e1fdf7e2566f9cc80f78559ba8f3ab23fd167eedd0e26944beb88ba6ad19",
-    ".github/distribution/payload/.github/scripts/setup-ruleset.sh": "84ecc688a1c84d398af7ce6a975a00770b2e1acc7d326828e0540b8d63ed5bba",
-    ".github/scripts/governance-status.sh": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023",
-    "tests/conformance/test_source_first_governance.py": "f61833188bad887719cef5585d103da2bbda08fef76db12f598c56efa992dece"
+    ".github/distribution/payload/.github/docs/agreements/retro-log.md": RELEASE_DIGESTS['.github/distribution/payload/.github/docs/agreements/retro-log.md'],
+    ".github/distribution/payload/.agents/skills/retro/SKILL.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/retro/SKILL.md'],
+    ".github/distribution/payload/.github/ISSUE_TEMPLATE/ai-task.yml": RELEASE_DIGESTS['.github/distribution/payload/.github/ISSUE_TEMPLATE/ai-task.yml'],
+    ".github/distribution/payload/.agents/skills/plan-management/templates/task-body.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/plan-management/templates/task-body.md'],
+    ".github/distribution/payload/.github/PULL_REQUEST_TEMPLATE.md": RELEASE_DIGESTS['.github/distribution/payload/.github/PULL_REQUEST_TEMPLATE.md'],
+    ".github/distribution/payload/.agents/skills/verification/SKILL.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/verification/SKILL.md'],
+    ".github/distribution/payload.v1.tsv": RELEASE_DIGESTS['.github/distribution/payload.v1.tsv'],
+    ".github/distribution/payload/.agents/skills/plan-management/SKILL.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/plan-management/SKILL.md'],
+    ".github/distribution/payload/.agents/skills/project-onboarding/SKILL.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/project-onboarding/SKILL.md'],
+    ".github/distribution/payload/.agents/skills/session-orchestration/SKILL.md": RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/session-orchestration/SKILL.md'],
+    ".github/distribution/payload/.github/codex-instructions.md": RELEASE_DIGESTS['.github/distribution/payload/.github/codex-instructions.md'],
+    ".github/distribution/payload/.github/scripts/check-task-ritual.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/check-task-ritual.sh'],
+    ".github/distribution/payload/.github/scripts/setup-project.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/setup-project.sh'],
+    ".github/distribution/payload/.github/scripts/setup-ruleset.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/setup-ruleset.sh'],
+    ".github/scripts/governance-status.sh": RELEASE_DIGESTS['.github/scripts/governance-status.sh'],
+    "tests/conformance/test_source_first_governance.py": RELEASE_DIGESTS['tests/conformance/test_source_first_governance.py']
 }
 FRONTIER_EXPORT_PATH = PAYLOAD + "/.agents/skills/plan-management/scripts/frontier.sh"
-FRONTIER_EXPORT_SHA256 = "0f988399ca9f0d8a197964a8a5a5efec91bf1c1ccd18effb69544e3e238a7ca6"
+FRONTIER_EXPORT_SHA256 = RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/plan-management/scripts/frontier.sh']
 BOUNDARY_EXPORT_DIGESTS = {
-    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
-    ".github/scripts/scaffold-install.sh": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
+    ".github/scripts/scaffold-init.sh": RELEASE_DIGESTS['.github/scripts/scaffold-init.sh'],
+    ".github/scripts/scaffold-install.sh": RELEASE_DIGESTS['.github/scripts/scaffold-install.sh']
 }
 FINAL_EXPORT_DIGESTS = {
-    ".github/distribution/payload/.github/scripts/tuning-status.sh": "4713cc2e989456f2b7dd8af71c7ef3f3a05e1b8f3b1e670e10fe38cb1d2a33c1"
+    ".github/distribution/payload/.github/scripts/tuning-status.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/tuning-status.sh']
 }
 CURRENT_RECEIPTS = {
     "https://github.com/mochan-tk/agentic-dev-kit-for-codex/issues/12#issuecomment-5788166242",
@@ -137,20 +147,20 @@ PUBLIC_DOCS = (
     "docs/distribution/ongoing-improvement.md", "docs/distribution/feedback.md", "docs/parity-status.md", "docs/distribution/pr-monitor.md",
 )
 FEEDBACK_RECORD = ".github/distribution/feedback-delivery.v1.json"
-FEEDBACK_RECORD_SHA256 = "94bc2360197d7c2775a2aa7a9dc3f079a738eddc272d9a553f4721d4ff106556"
+FEEDBACK_RECORD_SHA256 = RELEASE_DIGESTS['.github/distribution/feedback-delivery.v1.json']
 FEEDBACK_GUIDE = "docs/distribution/feedback.md"
-FEEDBACK_BLOCK_SHA256 = "6851507e47ded37aa5258d20b9a6262d1e9117cb32782e70bc6fc3207acb82f3"
+FEEDBACK_BLOCK_SHA256 = RELEASE_DIGESTS['feedback-block']
 FEEDBACK_EXPORT_DIGESTS = {
-    ".github/scripts/scaffold-init.ps1": "b5c36c6bb0c59b026c3492ad45e6bac16eab00426560cc8da492cae7e5d22a01"
+    ".github/scripts/scaffold-init.ps1": RELEASE_DIGESTS['.github/scripts/scaffold-init.ps1']
 }
 FEEDBACK_TARGET_DIGESTS = {
-    ".github/ISSUE_TEMPLATE/feedback.yml": "01e535cb2f0e81f51c367b197cbd8f57b50df0bf464978bebdebb6de61a704d6",
-    ".github/scripts/feedback-lib.sh": "6dd41e7c3d5f7dea6e6735226cd794bf0d356e2b85bc637f2c027d50db756f20",
-    ".github/scripts/report-installer-failure.sh": "9880d074c768c694816181af1f94e0288afa9a7cc15dc22537d701fcc9bd5e07",
-    ".github/scripts/scaffold-init.ps1": "b5c36c6bb0c59b026c3492ad45e6bac16eab00426560cc8da492cae7e5d22a01",
-    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
-    "docs/distribution/feedback.md": "8183519eb660e1caa47f3b50b67b7ec7c28f5cdb0ad7ecd92ff968d858eec8b1",
-    "tests/conformance/test_feedback_delivery.py": "c31029d4426e5a6615e7443e65f677ad9bc8eaf41bba94145cf21cc7fadbee01"
+    ".github/ISSUE_TEMPLATE/feedback.yml": RELEASE_DIGESTS['.github/ISSUE_TEMPLATE/feedback.yml'],
+    ".github/scripts/feedback-lib.sh": RELEASE_DIGESTS['.github/scripts/feedback-lib.sh'],
+    ".github/scripts/report-installer-failure.sh": RELEASE_DIGESTS['.github/scripts/report-installer-failure.sh'],
+    ".github/scripts/scaffold-init.ps1": RELEASE_DIGESTS['.github/scripts/scaffold-init.ps1'],
+    ".github/scripts/scaffold-init.sh": RELEASE_DIGESTS['.github/scripts/scaffold-init.sh'],
+    "docs/distribution/feedback.md": RELEASE_DIGESTS['docs/distribution/feedback.md'],
+    "tests/conformance/test_feedback_delivery.py": RELEASE_DIGESTS['tests/conformance/test_feedback_delivery.py']
 }
 FEEDBACK_CONTRACT = {
     "schema": "feedback-delivery-provenance/v1",
@@ -171,16 +181,16 @@ FEEDBACK_CONTRACT = {
     "limits": "manual-not-automatic-source-hook-no-live-feedback-receiver-schedule-native-Windows-E01-runtime-or-release-claim",
 }
 ADOPTER_RECORD = ".github/distribution/adopter-ci.v1.json"
-ADOPTER_RECORD_SHA256 = "a1ea0ea8b5340af48fc7e5d7bd15fa017bfbe49976fba4361f056321e29f7caa"
+ADOPTER_RECORD_SHA256 = RELEASE_DIGESTS['.github/distribution/adopter-ci.v1.json']
 IMPROVEMENT_RECORD = ".github/distribution/ongoing-improvement.v1.json"
-IMPROVEMENT_RECORD_SHA256 = "83c176a19fc9bada804ff5f5327fdb8c02dac18fbbd593649736515ad7cb3208"
+IMPROVEMENT_RECORD_SHA256 = RELEASE_DIGESTS['.github/distribution/ongoing-improvement.v1.json']
 MONITOR_RECORD = ".github/distribution/pr-monitor.v1.json"
-MONITOR_RECORD_SHA256 = "e799965989c01509d1e16cb03f9c188f80b28cfb3e975b2e8ba68849d22ba8ff"
+MONITOR_RECORD_SHA256 = RELEASE_DIGESTS['.github/distribution/pr-monitor.v1.json']
 MONITOR_TARGETS = tuple(sorted((".github/scripts/pr-monitor.py", "README.md",
                                "docs/distribution/pr-monitor.md", "tests/conformance/test_pr_monitor.py")))
-# Independent implementation binding: changing only the manifest cannot waive
-# transport, comparison or fail-closed behavior. Intentional changes need review.
-MONITOR_SCRIPT_SHA256 = "69fca7014cfac32e42ab3248d08c43958e26f35b46f7c848534a52b03b34c138"
+# Lock-bound implementation: a provenance-only reseal leaves the lock stale.
+# Intentional changes require review, regeneration and behavioral regressions.
+MONITOR_SCRIPT_SHA256 = RELEASE_DIGESTS['.github/scripts/pr-monitor.py']
 MONITOR_CONTRACT = {
     "schema": "pr-monitor-provenance/v1",
     "product_base": "2c2c2e79394345fb59cf581ac881654d74452b8a",
@@ -206,11 +216,11 @@ IMPROVEMENT_TARGETS = tuple(sorted((
     "docs/distribution/ongoing-improvement.md", "tests/conformance/test_ongoing_improvement.py",
     "README.md", "docs/product-scope.md", "docs/known-limitations.md", "docs/provenance.md",
 )))
-# Independent exact workflow bindings prevent a provenance-only reseal from
-# changing authority, triggers, checkout trust, permissions or command routing.
+# Lock-bound workflow digests detect provenance-only reseals. Review changes
+# to authority, triggers, checkout trust, permissions and command routing.
 IMPROVEMENT_TEMPLATE_DIGESTS = {
-    "retro-hygiene.yml": "9cbb0bf101e05d2a2a4e0ac99356b71542362ee6d78be3704c52696f923e4b2d",
-    "adopter-feedback.yml": "fa0417d37cb663f5162d8e4c62d7f59e73c95d30ae23443dadbcaacc0bfab664",
+    "retro-hygiene.yml": RELEASE_DIGESTS['.github/distribution/ongoing-improvement/retro-hygiene.yml'],
+    "adopter-feedback.yml": RELEASE_DIGESTS['.github/distribution/ongoing-improvement/adopter-feedback.yml'],
 }
 ADOPTER_SOURCE_FILES = {
     ".github/workflows/task-ritual.yml": "76b2db3c69385e7ab20eee9f8847268b7a732389",
@@ -235,9 +245,9 @@ GOVERNANCE_COMPANION_REVISION = "d0d0061b6cae9c67f08e9c903e2e085ff787277c"
 # Bind only the three executable guide blocks. Prose may evolve without
 # changing execution; intentional command changes need review and regressions.
 COMPANION_BLOCKS = {
-    "companion-governance": ("governance-status.sh", "8650651e0ee10985619880d9395bb43b28ad4d70e3e05156024435263e5191f7"),
-    "companion-worktree": ("worktree-preflight.sh", "9556150d60de556b4c32bcaa734a3a6e1c16995c2f5572fda2d1495903b067e7"),
-    "companion-connectors": ("check-connectors.sh", "e6d770142bd142b0dd324d84271e10e91b28c6aaf567742a3bcde8cf2ddd32b5"),
+    "companion-governance": ("governance-status.sh", RELEASE_DIGESTS['companion-governance-block']),
+    "companion-worktree": ("worktree-preflight.sh", RELEASE_DIGESTS['companion-worktree-block']),
+    "companion-connectors": ("check-connectors.sh", RELEASE_DIGESTS['companion-connectors-block']),
 }
 
 
@@ -981,7 +991,7 @@ def validate_pr_monitor(root):
 
 def validate(root):
     root = Path(root)
-    errors = (validate_export(root) + validate_navigation(root) + validate_policy(root)
+    errors = (release_lock.validate(root) + validate_export(root) + validate_navigation(root) + validate_policy(root)
               + validate_companion_access(root) + validate_adopter_ci(root) + validate_ongoing_improvement(root)
               + validate_feedback_delivery(root) + validate_pr_monitor(root))
     try:
