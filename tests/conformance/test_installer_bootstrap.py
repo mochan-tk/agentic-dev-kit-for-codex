@@ -215,6 +215,41 @@ ref="${rest%/.github/scripts/scaffold-init.sh}"
                 self.assertIn("layout", result.stderr)
                 self.assertEqual(before, self.snapshot())
 
+    def test_option_like_payload_stages_exact_bytes_through_public_pipeline(self):
+        from test_installer_sets import change_payload
+        change_payload(self.source, {"--stdin": "engine"})
+        self.commit(self.source)
+        self.assert_success(self.run_entry())
+        expected = (self.source / PAYLOAD / "--stdin").read_bytes()
+        self.assertEqual(expected, (self.target / "--stdin").read_bytes())
+        self.assertEqual(expected, subprocess.check_output(
+            [GIT, "-C", str(self.target), "show", ":--stdin"]))
+
+    def test_selected_wrapper_has_eof_even_when_caller_stdin_is_open(self):
+        # A child that tries to read during staging must see EOF, not the
+        # caller's open pipe or an unread tail of the downloaded script.
+        shim = self.bin / "git"
+        text = shim.read_text()
+        text = text.replace('"$REAL_GIT" "${args[@]}"', '''if [[ " $* " = *" hash-object -w "* ]]; then
+  if IFS= read -r input; then exit 43; fi
+fi
+"$REAL_GIT" "${args[@]}"''')
+        shim.write_text(text)
+        entry = self.base / "saved bootstrap.sh"
+        shutil.copyfile(ROOT / ENTRY, entry)
+        with tempfile.TemporaryFile(mode="w+") as output:
+            process = subprocess.Popen([BASH, str(entry)], cwd=self.target, env=self.env,
+                                       stdin=subprocess.PIPE, stdout=output, stderr=output)
+            try:
+                process.wait(timeout=90)
+                output.seek(0)
+                self.assertEqual(0, process.returncode, output.read())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                process.stdin.close()
+
     def test_readme_pipeline_exact_payload_stage_repeat_and_dry_run(self):
         result = self.run_entry()
         self.assert_success(result)

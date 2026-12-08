@@ -844,7 +844,7 @@
       {
         "path": ".github/scripts/scaffold-init.sh",
         "mode": "100644",
-        "sha256": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68"
+        "sha256": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb"
       },
       {
         "path": ".github/scripts/scaffold-init.ps1",
@@ -854,7 +854,7 @@
       {
         "path": ".github/scripts/scaffold-install.sh",
         "mode": "100644",
-        "sha256": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04"
+        "sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
       }
     ]
   },
@@ -868,7 +868,7 @@
       ".github/scripts/scaffold-install.sh": "b903817e17f40f25c2a7fa41e58d003ae19cebfd"
     },
     "transport": "anonymous-https-exact-old-new-commits-bare-git-object-projection",
-    "engine_sha256": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04",
+    "engine_sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8",
     "preservation": "manifest-driven-path-class-layout-known-old-engine-only-no-stage-commit-push",
     "preview": "default-owned-scratch-only-target-index-requested-recovery-unchanged",
     "recovery": "fresh-private-root-retained-old-new-transaction-siblings-offline-bound-rollback",
@@ -890,7 +890,7 @@
       {
         "path": ".github/scripts/scaffold-update.sh",
         "mode": "100644",
-        "sha256": "50ad0c42686265eb5da61c4111b3dbdf1369d4675ccadc3dcce37bbbc343ae2f"
+        "sha256": "c436c3a2af9153d3a25c080e216e08cfb9af5c9373b2bb58248ac92e725f3ef4"
       },
       {
         "path": ".github/scripts/scaffold-update.ps1",
@@ -900,7 +900,7 @@
       {
         "path": "tests/conformance/test_installer_update.py",
         "mode": "100644",
-        "sha256": "097bdb8b79f7689e47ff7a7cc3a98aeb9101d279e8cbe5864630909e54c4b481"
+        "sha256": "521f097e928825cd37b81214f18467686cad158f7459c2e757638978f1528322"
       }
     ]
   },
@@ -1294,17 +1294,17 @@
       {
         "path": ".github/scripts/scaffold-init.sh",
         "mode": "100644",
-        "sha256": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68"
+        "sha256": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb"
       },
       {
         "path": ".github/scripts/scaffold-install.sh",
         "mode": "100644",
-        "sha256": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04"
+        "sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
       },
       {
         "path": ".github/scripts/scaffold-update.sh",
         "mode": "100644",
-        "sha256": "50ad0c42686265eb5da61c4111b3dbdf1369d4675ccadc3dcce37bbbc343ae2f"
+        "sha256": "c436c3a2af9153d3a25c080e216e08cfb9af5c9373b2bb58248ac92e725f3ef4"
       },
       {
         "path": "docs/distribution/adopter-ci.md",
@@ -1314,22 +1314,22 @@
       {
         "path": "docs/distribution/source-first-installer.md",
         "mode": "100644",
-        "sha256": "dc8b15b4c1475c80ca55044b5e09b600820db2f8f105f90bbdc6c0fdca48068e"
+        "sha256": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6"
       },
       {
         "path": "docs/known-limitations.md",
         "mode": "100644",
-        "sha256": "f499ef7d9c641bf9d0fa2080a52235ec40455ea75fff93d19fbb3110504da65f"
+        "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
       },
       {
         "path": "docs/product-scope.md",
         "mode": "100644",
-        "sha256": "50edcc2f294d7355cff2b45d85c8da8f154b77d91eb0af78e097017e87db24d3"
+        "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
       },
       {
         "path": "docs/provenance.md",
         "mode": "100644",
-        "sha256": "a4ea663d1738d1577428b913a5a5f96442fc267f8ebf9642ad22512380479687"
+        "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
       },
       {
         "path": "tests/conformance/test_adopter_ci.py",
@@ -1344,12 +1344,12 @@
       {
         "path": "tests/conformance/test_installer_bootstrap.py",
         "mode": "100644",
-        "sha256": "9ddecea0817018de6771935fe2265681d51a940c715d23b4f317943db7db0c8c"
+        "sha256": "a36f6efb6cf6c7ac4cb68f8167bbf1460c356cdec4cfcf8e8a494058b32080c4"
       },
       {
         "path": "tests/conformance/test_installer_update.py",
         "mode": "100644",
-        "sha256": "097bdb8b79f7689e47ff7a7cc3a98aeb9101d279e8cbe5864630909e54c4b481"
+        "sha256": "521f097e928825cd37b81214f18467686cad158f7459c2e757638978f1528322"
       },
       {
         "path": "tests/conformance/test_product.py",
@@ -1372,8 +1372,8 @@
           "sha256": "928773b97262a56edbf4f67b7d0e09fa5fbcc1580707b1cd68a8ccf13e0895b0"
         },
         "target_mode": "100644",
-        "target_sha256": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68",
-        "target_blob": "487199bba9b3fc17310b88113d50335e635ef8cf"
+        "target_sha256": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
+        "target_blob": "af0bc3efdbc0ed58b2c5f9db0165a75071051b58"
       },
       {
         "path": ".github/scripts/scaffold-install.sh",
@@ -1384,8 +1384,8 @@
           "sha256": "3c582e519c91a85641f672379f1513126ec209e7ce11c8ed1b3c20aa550f12b2"
         },
         "target_mode": "100644",
-        "target_sha256": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04",
-        "target_blob": "021608b594dde8196814d65e3b6694f3a50f098a"
+        "target_sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8",
+        "target_blob": "1747240bddd9aa5cec0d8eda720a1e49afb6aa5b"
       }
     ]
   },
@@ -1423,17 +1423,17 @@
       {
         "path": ".github/scripts/scaffold-init.sh",
         "mode": "100644",
-        "sha256": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68"
+        "sha256": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb"
       },
       {
         "path": ".github/scripts/scaffold-install.sh",
         "mode": "100644",
-        "sha256": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04"
+        "sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
       },
       {
         "path": ".github/scripts/scaffold-update.sh",
         "mode": "100644",
-        "sha256": "50ad0c42686265eb5da61c4111b3dbdf1369d4675ccadc3dcce37bbbc343ae2f"
+        "sha256": "c436c3a2af9153d3a25c080e216e08cfb9af5c9373b2bb58248ac92e725f3ef4"
       },
       {
         "path": ".github/scripts/setup-adopter-ci.py",
@@ -1453,12 +1453,12 @@
       {
         "path": "docs/distribution/source-first-installer.md",
         "mode": "100644",
-        "sha256": "dc8b15b4c1475c80ca55044b5e09b600820db2f8f105f90bbdc6c0fdca48068e"
+        "sha256": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6"
       },
       {
         "path": "docs/known-limitations.md",
         "mode": "100644",
-        "sha256": "f499ef7d9c641bf9d0fa2080a52235ec40455ea75fff93d19fbb3110504da65f"
+        "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
       },
       {
         "path": "docs/parity-status.md",
@@ -1468,12 +1468,12 @@
       {
         "path": "docs/product-scope.md",
         "mode": "100644",
-        "sha256": "50edcc2f294d7355cff2b45d85c8da8f154b77d91eb0af78e097017e87db24d3"
+        "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
       },
       {
         "path": "docs/provenance.md",
         "mode": "100644",
-        "sha256": "a4ea663d1738d1577428b913a5a5f96442fc267f8ebf9642ad22512380479687"
+        "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
       },
       {
         "path": "tests/conformance/test_companion_access.py",

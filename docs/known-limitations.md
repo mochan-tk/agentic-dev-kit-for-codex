@@ -24,9 +24,16 @@ Git for Windows, Windows filesystem behavior or every shell environment.
 
 The network updater requires exact old/new commit IDs supplied by the caller;
 there is no version registry, automatic detection, scheduled update or force.
-Both revisions must use the fixed 47-file layout. FROM permits either exact
-previous engine or the current reviewed engine as data; TO and executed code require the current
-engine. The current bootstrap also refuses a previous-engine selected revision.
+Layouts are manifest-defined; 47 files describes current contents, not a fixed
+bound. FROM's layout is unconstrained by a release anchor, though safe paths,
+complete enumeration, modes and digests still validate. TO is self-sealed by its
+own parity record. Runtime enforces consistency only; product/provenance gates
+are CI-only checks that hold crafted sources out of the published product.
+FROM permits exact allowlisted previous engines or the current reviewed engine
+as data; TO and executed code require the current engine. Any v1 deletion plan
+refuses before target writes or transaction creation. Historical deletion records
+remain readable; pruned directories restored by rollback are recreated as 0755
+because their old modes were not recorded. The current bootstrap also refuses a previous-engine selected revision.
 Historical TO/install requests require separately reviewed pinned historical
 entries. Arbitrary historical or upstream versions are not supported. The entry
 code revision is a separate trust choice from those payload revisions.

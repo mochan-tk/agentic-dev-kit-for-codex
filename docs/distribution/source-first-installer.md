@@ -131,16 +131,20 @@ validation failures after entry execution always return nonzero.
 SCAFFOLD_REF selects a branch, lightweight/annotated tag or full commit.
 Branch lookup precedes peeled and lightweight tags. Resolution happens once,
 then the exact commit is fetched into a private bare repository. FETCH_HEAD,
-Git object integrity, regular-blob modes, exact path/class layout, all 47
-payload digests and the exact current local engine digest must validate before
+Git object integrity, regular-blob modes, the selected source's self-sealed
+path/class layout, every manifest payload digest and the exact current local
+engine digest must validate before
 executing selected code or touching the adopter. No archive extraction,
 checkout, filters, hooks, credential helper, GitHub authentication or new
 package is required. Only the selected revision's wrapper then dispatches its
 engine and stages; an older initial wrapper never applies its stage policy to
-a different selected revision. The private dispatch mode is a process routing
+a different selected revision. The selected wrapper receives stdin from
+`/dev/null`, so its children cannot consume the piped script stream. Option-like
+payload names are passed as literal paths to hashing and directory helpers.
+The private dispatch mode is a process routing
 boundary, not an authenticated identity or a general recursive bootstrap API.
 
-The current bootstrap refuses selected revisions with either previous engine,
+The current bootstrap refuses selected revisions with a previous engine,
 including the accepted pre-repair revision. To install that historical revision,
 separately review and pin its own historical entry and selected revision together.
 A new entry is available through `main` only after its PR is merged; an unmerged
@@ -260,11 +264,19 @@ The installed onboarding Skill contains the complete consent/reconcile paths.
 
 ## Exact payload and preservation
 
-`payload.v1.tsv` records the closed 47-file payload, preservation class, and
-SHA-256. `source-parity.v1.json` records each frozen source path/blob and its
-target digest/adaptation. The trusted installer pins the exact path/class
-layout and checks every source digest before planning. The required
-`check-installer.py` independently validates the same inventory and provenance.
+`payload.v1.tsv` defines the payload paths, preservation classes and SHA-256
+values. The current contents have 47 files; that count is not a format or runtime
+limit. `source-parity.v1.json` records frozen source paths/blobs, adaptations,
+`added_payload_files`, `removed_payload_files`, and `payload_layout_sha256`.
+The runtime compares TO's manifest layout with that same source's layout seal
+and checks its payload digests. TO is self-sealed: this proves consistency with
+the selected input, not independent approval or publisher authenticity.
+
+The required `check-product.py` and `check-installer.py` gates validate current
+inventory/provenance bindings in CI. These are CI-only checks, not checks run by
+the installer. The CI gate and human review hold crafted sources out of the
+published product; runtime self-consistency alone does not provide that boundary.
+The set-list fields record inventory changes; they do not authorize deletion.
 
 | Class | Existing identical file | Existing changed file |
 | --- | --- | --- |
@@ -274,9 +286,9 @@ layout and checks every source digest before planning. The required
 | seed: README, gitignore, gitattributes | no-op | preserve |
 
 The public installer defaults to apply; `--dry-run` previews without installing
-or staging files. Unrelated adopter files are never selected. Source/target/
-ancestor/leaf symlinks, broken links, path escapes, unlisted payload files,
-missing inputs, modified inventory layouts, and file/
+or staging files. Paths outside the selected inventory are not selected.
+Source/target/ancestor/leaf symlinks, broken links, path escapes, unlisted payload
+files, missing inputs, layouts inconsistent with the source's self-seal, and file/
 directory collisions fail closed. A failing inventory enumeration is not an
 empty or successful inventory. The public entry stages newly installed paths
 only. It does not overwrite existing files, force an operation, initialize Git
@@ -411,20 +423,27 @@ Use the [one-command explicit update](#one-command-explicit-update) with reviewe
 old/new commit IDs. Its engine uses engine/tuned/instance class dispatch,
 known-old checks, prewrite backups and explicit operation rollback. It does
 not blindly overwrite engine files, stage changes or replace the changelog.
-Both selected revisions must contain exactly the supported 47 ordered payload
-paths/classes, with single-link regular mode-0644 payload files and valid
-SHA-256 digests. A self-consistent manifest is integrity relative to the chosen
-input, **not source authenticity**.
+Both selected revisions have manifest-defined layouts, with single-link regular
+mode-0644 payload files and valid SHA-256 digests. FROM's layout is unconstrained
+by a release layout anchor: its manifest alone defines the old paths/classes;
+old parity is not read. Path safety, enumeration, mode and digest checks still
+apply. TO's layout is self-sealed by its own parity record. Runtime checks enforce
+self-consistency, **not source authenticity**; the product/provenance gates
+are CI-only, as described above.
 
 Standard BSD/GNU `stat`, `cp`, `sort`, `wc`, `rmdir`, and `sync` supplement the
 installation prerequisites; no new Python, jq, service, or package installation
 is required.
 
-Upgrade preflights the **whole** fixed inventory before mutation. Existing
+Upgrade preflights the **whole** old/new inventory union before mutation. Existing
 engine files must equal the old bytes/mode (replace), or the new bytes/mode
 (no-op); all other engine states refuse. Existing tuned, instance and seed files
 are preserved, including their custom modes. Missing files of any class may be
-installed, recording original absence. Unrelated files are never selected.
+installed, recording original absence. Paths outside the selected inventories
+are not selected. Any computed deletion entry refuses the whole v1 plan, in both
+preview and apply, naming the retired paths before any target write or transaction
+creation. Deletions are not supported in v1; a FROM manifest retiring an engine
+path cannot authorize its removal.
 Dry-run creates neither target nor transaction; an already-new apply creates no
 transaction. A supplied pre-existing transaction is always refused by upgrade.
 
@@ -438,16 +457,20 @@ local; do not upload them as evidence. Fixed files are:
 - `meta.tsv`: schema, digest of target canonical path/device/inode, digest of
   transaction canonical path/device/inode, old/new inventory digests, and
   old/new canonical source path/device/inode digests;
-- `files.tsv`: strictly increasing fixed-inventory index, relative path, old
-  SHA-256 or `-` for confirmed absence, and expected new SHA-256 (mode 0644);
-- `directories.tsv`: sorted relative directories absent before this operation;
+- `files.tsv`: strictly increasing index into the sorted old∪new path union,
+  relative path, old SHA-256 or `-` for confirmed absence, and expected new SHA-256
+  (mode 0644). Historical deletion records use `-` for the new state; new v1
+  deletion plans are refused before a record is created;
+- `directories.tsv`: sorted related directories created or pruned by the
+  operation across that union. It has no numeric indices or `-` fields;
 - `before-N`: exact original engine bytes for the Nth affected entry, when any;
 - `record.sha256`: digest of metadata/files/directories; a self-consistency seal,
   not a signature or proof against a malicious record author;
 - `status`: prepared/applied/partial/rolled-back plus completed-file progress.
 
 Input/backup payload files are limited to 1 MiB each, record inputs to 16 KiB,
-47 affected files and 128 directories. Links, special files, malformed/extra
+and operation directories to 128. There is no fixed 47-affected-file bound;
+file counts depend on the inventories and record-size limits. Links, special files, malformed/extra
 records, escapes, wrong target/source binding and tampered backups refuse. Data
 is parsed, never sourced/evaluated. Completion is reported only after affected
 states are verified and the final operation status is written/flushed. No Git
@@ -463,13 +486,19 @@ absence) are recognized. A later affected-file edit, mode change, missing backup
 unknown partial bytes, symlink or identity drift stops without forcing a restore.
 Unrelated later application/document edits remain unchanged.
 
-Restore only overwritten engine bytes/modes; remove only files created by this
-operation that still match its post-state. Remove only recorded operation-created
-directories after checking they contain no unrelated entries, using `rmdir` when
-empty. A later unrelated child in one of those directories refuses the whole
-preflight and is preserved. Pre-existing directories are never removed. A
-validated repeated rollback of an already restored operation is a zero-write
-no-op; it does not reinterpret later changes as rollback targets.
+Rollback restores recorded engine bytes/modes and removes files created by the
+operation only when they still match its post-state. Directories emptied by an
+operation are pruned only when recorded for removal; unrelated empty directories
+are retained. Rollback removes recorded operation-created directories using
+`rmdir` after checking for unrelated entries. A later unrelated child refuses
+the whole preflight and is preserved.
+
+Historical deletion records remain readable: rollback can restore their deleted
+files and recreate pruned pre-existing directories. Those directory modes were
+not recorded and are recreated as 0755; new deletion plans are now refused, not
+converted to a new recovery format. A validated repeated rollback of an already
+restored operation is a zero-write no-op; it does not reinterpret later changes
+as rollback targets.
 
 The supported interrupted-apply test fails the second engine copy after the
 first completed. The prewritten record/backups and partial progress remain;
@@ -503,10 +532,12 @@ Both exact commits are fetched into a private bare Git object store using
 anonymous HTTPS, an empty transport home, and disabled user configuration,
 credential helpers, templates and hooks. Unsupported Git context and client
 certificate/TLS override variables refuse. Strict object checks precede bounded
-projection: exact regular-blob modes, the fixed 47-path/class layout, complete
-payload enumeration, Git blob hashes and payload SHA-256 values must pass for
-both revisions. FROM accepts either exact previously reviewed engine or current
-reviewed engine as retained data. TO requires the current reviewed engine, and
+projection: exact regular-blob modes, complete manifest-defined payload
+enumeration, Git blob hashes and payload SHA-256 values must pass for both
+revisions. FROM has no independently constrained layout and needs no parity
+record; TO must match its own layout seal. These runtime checks do not run the
+CI-only product/provenance gates. FROM accepts the exact allowlisted previous
+engines or current reviewed engine as retained data. TO requires the current reviewed engine, and
 only that new engine executes; selected
 updater or bootstrap code is not projected or executed. Integrity checks do not
 authenticate a publisher. Normal trusted Git, Bash and Unix tools are required.
@@ -531,6 +562,8 @@ children. All retained payload files have mode 0644. The engine validates the
 complete inventory before any target write, preserves existing tuned/instance/
 seed content, and replaces engine files only when they match the old version.
 Missing payload files can be installed. Already-new files are unchanged.
+A deletion plan refuses before transaction creation or target writes; public
+apply may still retain its already acquired recovery sources.
 
 Recovery inputs remain at their final paths after wrapper exit on success or
 failure. No files are staged, committed or pushed; HEAD and unrelated index
@@ -560,8 +593,10 @@ checks paths and filesystem identities as well as bytes. The existing
 unknown partial bytes refuse; unrelated later edits are preserved. Keep recovery
 inputs private and out of public reports. This is operation-scoped recovery,
 without whole-repository reset, power-loss atomicity or concurrent-writer safety.
-Both revisions need the fixed supported layout and role-appropriate engine. Native Windows is
-unmeasured even when PowerShell-host synthetic tests pass.
+Acquisition requires valid manifest-defined inventories, role-appropriate engines
+and TO's self-sealed layout. Offline rollback binds the retained new inventory
+and transaction record without requiring parity. Native Windows is unmeasured
+even when PowerShell-host synthetic tests pass.
 
 The focused regression command is:
 

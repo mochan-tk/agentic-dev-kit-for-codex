@@ -28,8 +28,8 @@ defaults to preview, and updates only known-old engine files on explicit apply.
 It preserves customized tuned/instance/seed files, retains validated sources
 and any operation record outside the adopter, and supports the retained
 engine's offline rollback. It never stages or detects the installed version.
-The current entry accepts both exact previous engines (including the audited
-product base) only as FROM data; TO and execution require the current engine.
+The current entry accepts exact allowlisted previous engines (including the
+audited product base) only as FROM data; TO and execution require the current engine.
 Local calls reject inherited Git context. Applying an install or upgrade,
 recorded rollback and the public updater require a physical non-bare Git
 worktree root; Git administration directories refuse.
@@ -111,8 +111,10 @@ conflicting review gates, bypasses or incomplete observations remain
 non-success. Setup is an explicit consent-gated actuator; the sensor stays
 read-only and considers all contributing Rulesets.
 
-This clean product root preserves the accepted 47-path payload layout and
-operation-scoped upgrade/rollback format; bounded current adaptations are recorded separately from
+This clean product root currently contains 47 manifest-defined payload paths
+and preserves the operation-scoped upgrade/rollback format; the count is not a
+runtime layout constraint. New deletion plans refuse in v1. Bounded current
+adaptations are recorded separately from
 the original export seal. It does not import the predecessor's research ledger,
 runtime adapter, historical Tasks or repository release criteria as adopter
 authority. Historical acceptance and original unfinished work remain in the

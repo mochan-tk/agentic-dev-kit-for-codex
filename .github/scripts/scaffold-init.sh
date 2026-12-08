@@ -67,7 +67,7 @@ if [ "$SELECTED" -eq 0 ]; then
       [ ! -L "$ancestor" ] || fail 'local engine ancestor is a symlink'
       case "$ancestor" in */*) ancestor="${ancestor%/*}"; [ -n "$ancestor" ] || ancestor=/ ;; *) break ;; esac
     done
-    [ "$(digest < "$ENGINE")" = f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04 ] || fail 'unreviewed local engine bytes'
+    [ "$(digest < "$ENGINE")" = 90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8 ] || fail 'unreviewed local engine bytes'
     # Keep the engine in this PID so terminating the entry cannot leave a
     # child installing. The verified engine's BASH_SOURCE and stdin stay intact.
     # Its operation_finish EXIT trap retains cleanup and calls this exit last.
@@ -169,9 +169,9 @@ if [ "$SELECTED" -eq 0 ]; then
     [ "$(digest < "$WORK/src/.github/distribution/payload/$name")" = "$hash" ] || fail 'payload digest mismatch'
   done < "$MANIFEST"
   for path in .github/scripts/scaffold-init.sh .github/scripts/scaffold-init.ps1 .github/scripts/scaffold-install.sh; do project "$path"; done
-  [ "$(digest < "$WORK/src/.github/scripts/scaffold-install.sh")" = f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04 ] || fail 'unreviewed local engine bytes'
+  [ "$(digest < "$WORK/src/.github/scripts/scaffold-install.sh")" = 90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8 ] || fail 'unreviewed local engine bytes'
   # All selected objects, layout and hashes passed before selected code runs.
-  bash "$WORK/src/.github/scripts/scaffold-init.sh" --_selected "$PIN" "$WORK" "$@"
+  bash "$WORK/src/.github/scripts/scaffold-init.sh" --_selected "$PIN" "$WORK" "$@" < /dev/null
   exit "$?"
 fi
 # The canonical selected revision owns planner dispatch and staging together.
@@ -234,7 +234,7 @@ SCAFFOLD_SOURCE_DIR="$SOURCE" bash "$ENGINE" --apply "$TARGET" || fail 'installa
 : > "$WORK/index-info"
 for name in "${CREATED[@]}"; do
   cmp -s "$SOURCE/.github/distribution/payload/$name" "$TARGET/$name" || fail 'copied bytes changed; review partial installation manually'
-  blob="$(target_git hash-object -w --no-filters "$name")" || fail 'staging failed; installed files remain for manual review'
+  blob="$(target_git hash-object -w --no-filters -- "$name")" || fail 'staging failed; installed files remain for manual review'
   printf '100644 %s\t%s\n' "$blob" "$name" >> "$WORK/index-info"
 done
 target_git ${FILTER_CONFIG[@]+"${FILTER_CONFIG[@]}"} update-index --index-info < "$WORK/index-info" || fail 'staging failed; installed files remain; inspect the index and recover manually'

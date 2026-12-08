@@ -58,17 +58,17 @@
     {
       "path": "docs/known-limitations.md",
       "mode": "100644",
-      "sha256": "f499ef7d9c641bf9d0fa2080a52235ec40455ea75fff93d19fbb3110504da65f"
+      "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
     },
     {
       "path": "docs/product-scope.md",
       "mode": "100644",
-      "sha256": "50edcc2f294d7355cff2b45d85c8da8f154b77d91eb0af78e097017e87db24d3"
+      "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
     },
     {
       "path": "docs/provenance.md",
       "mode": "100644",
-      "sha256": "a4ea663d1738d1577428b913a5a5f96442fc267f8ebf9642ad22512380479687"
+      "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
     },
     {
       "path": "tests/conformance/test_ongoing_improvement.py",

@@ -80,10 +80,13 @@ Git root, and a new private transaction directory whose parent already exists.
 Sources and transaction must not overlap the target; the transaction must not
 overlap either source. `SCAFFOLD_SOURCE_DIR` selects the new source and
 `--old-source` is mandatory for upgrade. Old and new may be the same inspected
-source for a no-op fixture. Both inventories must contain the fixed 47 ordered
-paths/classes, single-link regular mode-0644 payload files and valid digests.
-Run only a reviewed entry supporting these options; inventory validity does
-not authenticate code.
+source for a no-op fixture. Both inventories define their own paths/classes and
+require single-link regular mode-0644 payload files with valid digests. FROM's
+layout has no independent release constraint; TO is self-sealed by its own
+parity record. The current inventory has 47 files, not a fixed runtime bound.
+Product/provenance checks are CI-only; runtime consistency does not authenticate
+code. Run only a reviewed entry supporting these options. Any deletion plan
+refuses before target writes or transaction creation in v1.
 
 ```sh
 SCAFFOLD_SOURCE_DIR=/path/to/new-kit bash .github/scripts/scaffold-init.sh --upgrade --old-source /path/to/old-kit --transaction /path/to/private/update-1 --dry-run /path/to/disposable-adopter
@@ -110,7 +113,8 @@ installer delta-history tests remain in the predecessor; one bootstrap
 old-PR-delta assertion is replaced by the approved export integrity check.
 The four ordinary-umask and unsafe-mode regressions also run here.
 
-Keep all 47 payload entries and their preservation classes explicit. A future
+Keep every manifest payload entry and its preservation class explicit; 47 is
+the current count, not an invariant. A future
 intentional product change must update the inventory, relevant parity and
 export records, checker bindings, documentation and behavior tests together.
 A checksum is an integrity check, not permission to change scope or proof of

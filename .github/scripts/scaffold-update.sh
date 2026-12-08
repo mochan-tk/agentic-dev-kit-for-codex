@@ -155,7 +155,8 @@ acquire() {
     from:3c582e519c91a85641f672379f1513126ec209e7ce11c8ed1b3c20aa550f12b2) ;; # Historical data only; never executed.
     from:3a4c87a4427172cd9e30d897d807df7c4b721aa62884c8c772a69d77d1467284) ;; # Audit-base data only; never executed.
     from:63f027e7fef6565039c907c83094301cfe7b308eebeab3d64c7efd158d5e86fe) ;; # Step 1 data only; never executed.
-    from:f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04|to:f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04) ;;
+    from:f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04) ;; # Pre-Step-0 data only; never executed.
+    from:90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8|to:90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8) ;;
     *) fail 'unreviewed engine bytes for selected source role' ;;
   esac
 }

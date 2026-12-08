@@ -290,12 +290,17 @@ if [ "$OP" = upgrade ]; then
     NAMES+=("$name"); CLASSES+=("$class"); HASHES+=("$sha"); ACTIONS+=("$action"); BEFORE+=("$before")
   done <<< "$union"
   COUNT=${#NAMES[@]}
+  refused_paths=""
+  for ((i=0; i<COUNT; i++)); do
+    [ "${ACTIONS[$i]}" != delete ] || refused_paths+=$'\n'"${NAMES[$i]}"
+  done
+  [ -z "$refused_paths" ] || fail "deletions are not supported in v1; the source's manifest retires a path:$refused_paths"
   # Remove only directories wholly emptied by these deletions. An unrelated
   # empty directory is still adopter content and keeps its ancestors alive.
   remove_seen=$'\n'
   for ((i=0; i<COUNT; i++)); do
     [ "${ACTIONS[$i]}" = delete ] || continue
-    parent="$(dirname "${NAMES[$i]}")"
+    parent="$(dirname -- "${NAMES[$i]}")"
     while [ "$parent" != . ]; do
       removable=1
       for ((j=0; j<COUNT; j++)); do
@@ -317,7 +322,7 @@ if [ "$OP" = upgrade ]; then
       if [ "$removable" = 1 ] && ! contains "$parent" "$remove_seen"; then
         REMOVE_DIRS+=("$parent"); remove_seen+="$parent"$'\n'
       fi
-      parent="$(dirname "$parent")"
+      parent="$(dirname -- "$parent")"
     done
   done
 fi
@@ -471,10 +476,10 @@ if [ "$OP" = rollback ]; then
   done
   for ((j=0; j<${#R_NAMES[@]}; j++)); do
     [ "${R_BEFORE[$j]}" != - ] || continue
-    parent="$(dirname "${R_NAMES[$j]}")"
+    parent="$(dirname -- "${R_NAMES[$j]}")"
     while [ "$parent" != . ]; do
       [ -d "$DEST/$parent" ] || contains "$parent" "$restore_dirs" || fail 'unrecorded restoration directory missing'
-      parent="$(dirname "$parent")"
+      parent="$(dirname -- "$parent")"
     done
   done
   tx_entries="$(find "$TX" -mindepth 1 -maxdepth 1 -print)" || fail 'transaction enumeration failed'
@@ -545,12 +550,12 @@ if [ "$OP" = upgrade ]; then
       [ "$(digest "$TX/before-$j")" = "$STATE" ] || fail 'backup verification failed'
     fi
     printf '%s\t%s\t%s\t%s\n' "$i" "$name" "${BEFORE[$i]}" "${HASHES[$i]}" >> "$TX/files.tsv"
-    parent="$(dirname "$name")"
+    parent="$(dirname -- "$name")"
     while [ "$parent" != . ]; do
       if [ ! -d "$DEST/$parent" ]; then
         case "$dir_seen" in *$'\n'"$parent"$'\n'*) ;; *) DIRS+=("$parent"); dir_seen+="$parent"$'\n' ;; esac
       fi
-      parent="$(dirname "$parent")"
+      parent="$(dirname -- "$parent")"
     done
   done
   for name in ${REMOVE_DIRS[@]+"${REMOVE_DIRS[@]}"}; do DIRS+=("$name"); done

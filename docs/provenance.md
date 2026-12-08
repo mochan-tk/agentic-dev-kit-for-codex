@@ -315,3 +315,29 @@ and accepted-old baselines remain immutable. Negative regressions and disposable
 delivery/preservation checks do not measure live model compliance. Candidate
 verification, independent review, final acceptance and merge are recorded
 separately in the Task and PR.
+
+## Step 0 v1 hardening
+
+The Step 0 work order targets accepted product
+`13e5f7e4dd6fe31209336b97055eb877ae8e1df5`. New v1 upgrade plans containing
+any deletion now refuse before target writes or transaction creation. Seven
+relative-path command arguments use option terminators, and the public bootstrap
+dispatches its selected wrapper with stdin from `/dev/null`. Existing operation
+records and rollback behavior retain the `local-upgrade/v1` format.
+
+Trust documentation now describes manifest-defined layouts, unconstrained FROM
+layout, self-sealed TO consistency and CI-only product/provenance gates. The
+current 47-file payload is unchanged in bytes, paths, classes and modes; it is
+not a runtime count bound. Existing current-target and export-adaptation bindings
+are resealed for the changed scripts, tests and documents. Original export seals,
+historical source/evidence fields and fixture baselines remain unchanged. The
+updater retains the preceding engine as FROM data only and pins the new engine
+for execution and TO.
+
+Focused regressions cover whole-plan deletion refusal, literal option-like paths,
+public piped staging and selected-child stdin isolation. Directory-mode recovery
+and original-export removal validation remain separate follow-ups. Native Windows
+R3 was not executed: this environment has no Windows/Git Bash host. Linux and
+synthetic PowerShell evidence do not substitute for that check. Verification
+results belong to the local commit record; no push, PR, merge, live adoption or
+owner acceptance is implied.
