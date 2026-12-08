@@ -25,8 +25,7 @@ def rows_at(root):
 
 
 def change_payload(root, additions=None, removals=(), permute=None):
-    """Use the approved parity-section flow; re-seal only current manifest pins."""
-    old_digest = hashlib.sha256((root / INVENTORY).read_bytes()).hexdigest()
+    """Use the approved parity-section flow and regenerate the fixture release lock."""
     rows = [row for row in rows_at(root) if row[0] not in removals]
     for name in removals:
         (root / PAYLOAD / name).unlink()
@@ -60,10 +59,11 @@ def change_payload(root, additions=None, removals=(), permute=None):
                     row["target_sha256"] = digest
                     row["target_blob"] = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
     (root / PARITY).write_text(json.dumps(parity, indent=2) + "\n")
-    for script in ("check-product.py", "check-installer.py"):
-        path = root / ".github/scripts" / script
-        if path.exists():
-            path.write_text(path.read_text().replace(old_digest, digest))
+    # Bootstrap/updater fixtures contain only runtime inputs, without a lock.
+    if (root / ".github/distribution/release-lock.v1.json").exists():
+        subprocess.run([sys.executable, "-I", str(root / ".github/scripts/release-lock.py"),
+                        "--root", str(root), "--write"],
+                       cwd=root, check=True, capture_output=True, text=True, timeout=30)
 
 
 class ManifestSetTests(unittest.TestCase):

@@ -5,10 +5,20 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
 import stat
+
+# Source-repository checks share generated release seals. Standalone entrypoints
+# retain their embedded pins, verified separately by the product checker.
+_lock_spec = importlib.util.spec_from_file_location(
+    "release_lock", Path(__file__).with_name("release-lock.py"))
+release_lock = importlib.util.module_from_spec(_lock_spec)
+_lock_spec.loader.exec_module(release_lock)
+RELEASE_DIGESTS = release_lock.load(Path(__file__).resolve().parents[2])
+
 
 SOURCE_COMMIT = "fd265ddef150fab86cd54d0e383c2c25fe297ffb"
 PAYLOAD = ".github/distribution/payload"
@@ -19,7 +29,7 @@ FRONTIER_TARGETS = tuple(PAYLOAD + "/" + path for path in FRONTIER_PATHS) + (
     "tests/conformance/test_frontier_cache.py", "docs/parity-status.md")
 FRONTIER_BASELINE = "tests/fixtures/frontier-cache-baseline.json"
 FRONTIER_BASELINE_SHA256 = "f3cf28b75db5b960bbed78697515690800ffb301cb13c1e1445ccada964587d6"
-FRONTIER_DIGESTS = ('0f988399ca9f0d8a197964a8a5a5efec91bf1c1ccd18effb69544e3e238a7ca6', '99798f3eea2371d64e8f81744f10fb9b6cf54c404a1fa407a7e92fc0df80c792')
+FRONTIER_DIGESTS = (RELEASE_DIGESTS['.github/distribution/payload/.agents/skills/plan-management/scripts/frontier.sh'], RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/check-task-ritual.sh'])
 FRONTIER_CONTRACT = {
     "schema": "source-first-frontier-cache/v1",
     "source_repository": "mochan-tk/agentic-dev-kit-for-copilot",
@@ -869,7 +879,7 @@ BOOTSTRAP_CONTRACT = {
     "trust": "initial-bootstrap-trusted-code-hashes-are-integrity-not-authentication",
     "limits": "exclusive-target-partial-failure-manual-recovery-native-windows-unmeasured",
 }
-LOCAL_ENGINE_SHA256 = "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
+LOCAL_ENGINE_SHA256 = RELEASE_DIGESTS['.github/scripts/scaffold-install.sh']
 
 
 def validate_bootstrap(root):
@@ -910,7 +920,7 @@ UPDATE_CONTRACT = {
         ".github/scripts/scaffold-install.sh": "b903817e17f40f25c2a7fa41e58d003ae19cebfd"
     },
     "transport": "anonymous-https-exact-old-new-commits-bare-git-object-projection",
-    "engine_sha256": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8",
+    "engine_sha256": RELEASE_DIGESTS['.github/scripts/scaffold-install.sh'],
     "preservation": "manifest-driven-path-class-layout-known-old-engine-only-no-stage-commit-push",
     "preview": "default-owned-scratch-only-target-index-requested-recovery-unchanged",
     "recovery": "fresh-private-root-retained-old-new-transaction-siblings-offline-bound-rollback",
@@ -923,8 +933,8 @@ UPDATE_CONTRACT = {
         "export_source_blob": "6b1cd8446b382c37157903fbdb0ffbd2556443db",
         "export_sha256": "3e03f1436d33fec448b23b3cc51b1a354c7f91cbdc3b5bf9f9a4f99c34ddd778",
         "export_mode": "100644",
-        "target_blob": "ad47d692250fab9263090d837eaa7a577bf6f018",
-        "target_sha256": "5ec3b5231ee75df9d34a1511e78cab93c3fc27f3dabd316189d859f105aee780",
+        "target_blob": RELEASE_DIGESTS['connector-fixture-blob'],
+        "target_sha256": RELEASE_DIGESTS['tests/conformance/test_connector_validation.py'],
         "target_mode": "100644",
         "scope": "copy-required-update-and-workflow-inputs-and-assert-complete-fixture"
     }
@@ -1069,23 +1079,23 @@ BOUNDARY_TARGETS = tuple(sorted((*BOUNDARY_BASE_PATHS, INVENTORY,
     "docs/provenance.md", "docs/product-scope.md",
 )))
 BOUNDARY_DIGESTS = {
-    ".github/distribution/adopter-ci/check-adopter-ci.py": "f81ff40e40c9f3109c2acbfdafdaf882447729cdd658d3ea68ae3743ea3bf73d",
-    ".github/distribution/payload.v1.tsv": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756",
-    ".github/distribution/payload/.github/scripts/check-task-ritual.sh": "99798f3eea2371d64e8f81744f10fb9b6cf54c404a1fa407a7e92fc0df80c792",
-    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
-    ".github/scripts/scaffold-install.sh": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8",
-    ".github/scripts/scaffold-update.sh": "c436c3a2af9153d3a25c080e216e08cfb9af5c9373b2bb58248ac92e725f3ef4",
-    "docs/distribution/adopter-ci.md": "0f6f3ac3a6815cde87ba889e6160a540f406959f7b2efef0f9858b6696b299cb",
-    "docs/distribution/source-first-installer.md": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6",
-    "docs/known-limitations.md": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7",
-    "docs/product-scope.md": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d",
-    "docs/provenance.md": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312",
-    "tests/conformance/test_adopter_ci.py": "5c31532a3540f45c4b75f51fdc7a8c829584b73fc817be5d241fc0740e64c2e3",
-    "tests/conformance/test_installer.py": "e0a6614643933fbf2e9a7f018454b791b580f6ef8769e57015962a5dd93362f0",
-    "tests/conformance/test_installer_bootstrap.py": "a36f6efb6cf6c7ac4cb68f8167bbf1460c356cdec4cfcf8e8a494058b32080c4",
-    "tests/conformance/test_installer_update.py": "521f097e928825cd37b81214f18467686cad158f7459c2e757638978f1528322",
-    "tests/conformance/test_product.py": "6efe7c59dea3140757ffc3c6520893342ae250fc82296627063ab9e02fa72a9e",
-    "tests/conformance/test_workflow_parity.py": "9795c1e6ce3e2e9c7a113bead9e2f7d44849ce2db5038b1d2db19d195f122636"
+    ".github/distribution/adopter-ci/check-adopter-ci.py": RELEASE_DIGESTS['.github/distribution/adopter-ci/check-adopter-ci.py'],
+    ".github/distribution/payload.v1.tsv": RELEASE_DIGESTS['.github/distribution/payload.v1.tsv'],
+    ".github/distribution/payload/.github/scripts/check-task-ritual.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/check-task-ritual.sh'],
+    ".github/scripts/scaffold-init.sh": RELEASE_DIGESTS['.github/scripts/scaffold-init.sh'],
+    ".github/scripts/scaffold-install.sh": RELEASE_DIGESTS['.github/scripts/scaffold-install.sh'],
+    ".github/scripts/scaffold-update.sh": RELEASE_DIGESTS['.github/scripts/scaffold-update.sh'],
+    "docs/distribution/adopter-ci.md": RELEASE_DIGESTS['docs/distribution/adopter-ci.md'],
+    "docs/distribution/source-first-installer.md": RELEASE_DIGESTS['docs/distribution/source-first-installer.md'],
+    "docs/known-limitations.md": RELEASE_DIGESTS['docs/known-limitations.md'],
+    "docs/product-scope.md": RELEASE_DIGESTS['docs/product-scope.md'],
+    "docs/provenance.md": RELEASE_DIGESTS['docs/provenance.md'],
+    "tests/conformance/test_adopter_ci.py": RELEASE_DIGESTS['tests/conformance/test_adopter_ci.py'],
+    "tests/conformance/test_installer.py": RELEASE_DIGESTS['tests/conformance/test_installer.py'],
+    "tests/conformance/test_installer_bootstrap.py": RELEASE_DIGESTS['tests/conformance/test_installer_bootstrap.py'],
+    "tests/conformance/test_installer_update.py": RELEASE_DIGESTS['tests/conformance/test_installer_update.py'],
+    "tests/conformance/test_product.py": RELEASE_DIGESTS['tests/conformance/test_product.py'],
+    "tests/conformance/test_workflow_parity.py": RELEASE_DIGESTS['tests/conformance/test_workflow_parity.py']
 }
 BOUNDARY_CONTRACT = {
     "schema": "source-first-boundary-repair/v1",
@@ -1166,24 +1176,24 @@ FINAL_TARGETS = tuple(sorted((*FINAL_BASE_PATHS, INVENTORY,
     "docs/known-limitations.md", "docs/provenance.md", "docs/product-scope.md", "docs/parity-status.md",
 )))
 FINAL_DIGESTS = {
-    ".github/distribution/payload.v1.tsv": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756",
-    ".github/distribution/payload/.github/scripts/tuning-status.sh": "4713cc2e989456f2b7dd8af71c7ef3f3a05e1b8f3b1e670e10fe38cb1d2a33c1",
-    ".github/scripts/governance-status.sh": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023",
-    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
-    ".github/scripts/scaffold-install.sh": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8",
-    ".github/scripts/scaffold-update.sh": "c436c3a2af9153d3a25c080e216e08cfb9af5c9373b2bb58248ac92e725f3ef4",
-    ".github/scripts/setup-adopter-ci.py": "bc71de2c2dbc35bd7d2a53749b710e54618d7286d24784720eda261c39b4993c",
-    "docs/distribution/adopter-ci.md": "0f6f3ac3a6815cde87ba889e6160a540f406959f7b2efef0f9858b6696b299cb",
-    "docs/distribution/companion-checks.md": "157e9a501961391c5832f37bd082bdd8f3096b59d0101b845c4ac497a3ffdfd4",
-    "docs/distribution/source-first-installer.md": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6",
-    "docs/known-limitations.md": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7",
-    "docs/parity-status.md": "cdaa3158ce05f722a6183e72559663033903cd61d89bd8cffa8ac8a2e469e79c",
-    "docs/product-scope.md": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d",
-    "docs/provenance.md": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312",
-    "tests/conformance/test_companion_access.py": "77c1cccb9e016390bd75c12214668e7d909ebd86a66394cb4c101b83aebb8f44",
-    "tests/conformance/test_connector_validation.py": "5ec3b5231ee75df9d34a1511e78cab93c3fc27f3dabd316189d859f105aee780",
-    "tests/conformance/test_final_boundary.py": "3d9331ca38dd6f1fc4a30ccac03aff4df807868dbe45d7d8e1b48d9c01230bed",
-    "tests/conformance/test_installer.py": "e0a6614643933fbf2e9a7f018454b791b580f6ef8769e57015962a5dd93362f0"
+    ".github/distribution/payload.v1.tsv": RELEASE_DIGESTS['.github/distribution/payload.v1.tsv'],
+    ".github/distribution/payload/.github/scripts/tuning-status.sh": RELEASE_DIGESTS['.github/distribution/payload/.github/scripts/tuning-status.sh'],
+    ".github/scripts/governance-status.sh": RELEASE_DIGESTS['.github/scripts/governance-status.sh'],
+    ".github/scripts/scaffold-init.sh": RELEASE_DIGESTS['.github/scripts/scaffold-init.sh'],
+    ".github/scripts/scaffold-install.sh": RELEASE_DIGESTS['.github/scripts/scaffold-install.sh'],
+    ".github/scripts/scaffold-update.sh": RELEASE_DIGESTS['.github/scripts/scaffold-update.sh'],
+    ".github/scripts/setup-adopter-ci.py": RELEASE_DIGESTS['.github/scripts/setup-adopter-ci.py'],
+    "docs/distribution/adopter-ci.md": RELEASE_DIGESTS['docs/distribution/adopter-ci.md'],
+    "docs/distribution/companion-checks.md": RELEASE_DIGESTS['docs/distribution/companion-checks.md'],
+    "docs/distribution/source-first-installer.md": RELEASE_DIGESTS['docs/distribution/source-first-installer.md'],
+    "docs/known-limitations.md": RELEASE_DIGESTS['docs/known-limitations.md'],
+    "docs/parity-status.md": RELEASE_DIGESTS['docs/parity-status.md'],
+    "docs/product-scope.md": RELEASE_DIGESTS['docs/product-scope.md'],
+    "docs/provenance.md": RELEASE_DIGESTS['docs/provenance.md'],
+    "tests/conformance/test_companion_access.py": RELEASE_DIGESTS['tests/conformance/test_companion_access.py'],
+    "tests/conformance/test_connector_validation.py": RELEASE_DIGESTS['tests/conformance/test_connector_validation.py'],
+    "tests/conformance/test_final_boundary.py": RELEASE_DIGESTS['tests/conformance/test_final_boundary.py'],
+    "tests/conformance/test_installer.py": RELEASE_DIGESTS['tests/conformance/test_installer.py']
 }
 FINAL_CONTRACT = {
     "schema": "source-first-final-boundary/v1",
