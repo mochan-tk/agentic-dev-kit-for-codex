@@ -147,30 +147,53 @@ class ManifestSetTests(unittest.TestCase):
         shutil.copytree(added, removed)
         change_payload(removed, removals=(EXTRA,))
         self.success(self.product(removed))
-        old_names = [row[0] for row in rows_at(added)]
         (added / PARITY).unlink()
         tx = self.base / "deletion-record"
-        self.success(self.upgrade(added, removed, tx, apply=False))
-        self.assertEqual(installed, self.snapshot(self.target))
+        for apply in (False, True):
+            result = self.upgrade(added, removed, tx, apply=apply)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("deletions are not supported in v1; the source's manifest retires a path", result.stderr)
+            self.assertIn(EXTRA, result.stderr)
+            self.assertEqual(installed, self.snapshot(self.target))
+            self.assertFalse(tx.exists())
+
+    def test_crafted_from_deletions_refuse_the_whole_plan(self):
+        old, new = self.source("crafted-from"), self.source("new")
+        retired = {"src/app.py": "engine", "src/other.py": "engine"}
+        change_payload(old, retired)
+        change_payload(new, {".000-addition.txt": "engine"})
+        # These are adopter files, not an installed kit. FROM knows their bytes.
+        for name in retired:
+            path = self.target / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((old / PAYLOAD / name).read_bytes())
+        (old / PARITY).unlink()
+        before = self.snapshot(self.target)
+        tx = self.base / "record"
+        for apply in (False, True):
+            result = self.upgrade(old, new, tx, apply=apply)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("deletions are not supported in v1; the source's manifest retires a path", result.stderr)
+            for name in retired:
+                self.assertIn(name, result.stderr)
+            self.assertEqual(before, self.snapshot(self.target))
+            self.assertFalse(tx.exists())
+
+    def test_option_like_paths_upgrade_and_rollback_as_literals(self):
+        old, new = self.source("old"), self.source("new")
+        additions = {"--stdin": "engine", "-x/nested/engine.txt": "engine"}
+        change_payload(new, additions)
+        self.success(self.run_engine(old, "--apply"))
+        before = self.snapshot(self.target)
+        tx = self.base / "record"
+        self.success(self.upgrade(old, new, tx, apply=False))
+        self.assertEqual(before, self.snapshot(self.target))
         self.assertFalse(tx.exists())
-        self.success(self.upgrade(added, removed, tx))
-        records = self.assert_union_rows(old_names, removed, tx)
-        self.assertEqual(1, len(records))
-        self.assertEqual([EXTRA, hashlib.sha256(installed[EXTRA][2]).hexdigest(), "-"], records[0][1:])
-        self.assertEqual(installed[EXTRA][2], (tx / "before-0").read_bytes())
-        self.assertEqual(["zz-fixture", "zz-fixture/nested"], (tx / "directories.tsv").read_text().splitlines())
-        self.assertFalse((self.target / "zz-fixture").exists())
-        self.assertEqual("schema\tlocal-upgrade/v1", (tx / "meta.tsv").read_text().splitlines()[0])
-        self.assertEqual({"meta.tsv", "files.tsv", "directories.tsv", "record.sha256", "status", "before-0"},
-                         {path.name for path in tx.iterdir()})
-        after = self.snapshot(self.target)
-        self.success(self.rollback(removed, tx, apply=False))
-        self.assertEqual(after, self.snapshot(self.target))
-        self.success(self.rollback(removed, tx))
-        self.assertEqual(installed, self.snapshot(self.target))
-        self.assertEqual(0o644, stat.S_IMODE((self.target / EXTRA).stat().st_mode))
-        self.success(self.rollback(removed, tx))
-        self.assertEqual(installed, self.snapshot(self.target))
+        self.success(self.upgrade(old, new, tx))
+        for name in additions:
+            self.assertEqual((new / PAYLOAD / name).read_bytes(), (self.target / name).read_bytes())
+        self.success(self.rollback(new, tx))
+        self.assertEqual(before, self.snapshot(self.target))
 
     def test_actual_digest_and_layout_tamper_refuse(self):
         for defect in ("bytes", "layout"):
@@ -242,7 +265,7 @@ class ManifestSetTests(unittest.TestCase):
         old_added = {".000-fixture/old.txt": "engine", ".github/aaa-fixture/old.txt": "engine"}
         new_added = {".001-fixture/new.txt": "engine", ".github/aab-fixture/new.txt": "engine"}
         change_payload(old, old_added, permute=lambda rows: list(reversed(rows)))
-        change_payload(new, new_added, permute=lambda rows: rows[17:] + rows[:17])
+        change_payload(new, {**old_added, **new_added}, permute=lambda rows: rows[17:] + rows[:17])
         self.success(self.product(old))
         self.success(self.product(new))
         self.success(self.run_engine(old, "--apply"))
@@ -252,9 +275,9 @@ class ManifestSetTests(unittest.TestCase):
         tx = self.base / "record"
         self.success(self.upgrade(old, new, tx))
         records = self.assert_union_rows([row[0] for row in rows_at(old)], new, tx)
-        self.assertEqual(set(old_added) | set(new_added), {row[1] for row in records})
+        self.assertEqual(set(new_added), {row[1] for row in records})
         for name in old_added:
-            self.assertFalse((self.target / name).exists())
+            self.assertEqual((old / PAYLOAD / name).read_bytes(), (self.target / name).read_bytes())
         for name in new_added:
             self.assertEqual((new / PAYLOAD / name).read_bytes(), (self.target / name).read_bytes())
         self.assertNotIn(".github", (tx / "directories.tsv").read_text().splitlines())
@@ -263,10 +286,10 @@ class ManifestSetTests(unittest.TestCase):
 
     def test_unrecorded_empty_directory_is_retained(self):
         old, new = self.source("old"), self.source("new")
-        change_payload(old, {EXTRA: "engine"})
+        change_payload(new, {EXTRA: "engine"})
         self.success(self.run_engine(old, "--apply"))
         unrelated = self.target / "zz-fixture/unrelated-empty"
-        unrelated.mkdir()
+        unrelated.mkdir(parents=True)
         before = self.snapshot(self.target)
         tx = self.base / "record"
         self.success(self.upgrade(old, new, tx))
@@ -289,12 +312,19 @@ class ManifestSetTests(unittest.TestCase):
                     names = ["zz-limit/old-" + str(i) + "-" + "x" * 180 + ".txt" for i in range(100)]
                     count = (16384 - base_size - 100) // (len(names[-1]) + 73)
                     old_added = {name: "engine" for name in names[:count]}
-                    new_added = {name.replace("/old-", "/new-"): "engine" for name in old_added}
                     change_payload(old, old_added)
-                    change_payload(new, new_added)
+                    shutil.copytree(old, new, dirs_exist_ok=True)
+                    rows = rows_at(new)
+                    for row in rows:
+                        name, kind, _ = row
+                        if kind == "engine":
+                            path = new / PAYLOAD / name
+                            path.write_bytes(path.read_bytes() + b"\n# replacement fixture\n")
+                            row[2] = hashlib.sha256(path.read_bytes()).hexdigest()
+                    (new / INVENTORY).write_text("".join("\t".join(row) + "\n" for row in rows))
                     self.assertLessEqual(len((old / INVENTORY).read_bytes()), 16384)
                     self.assertLessEqual(len((new / INVENTORY).read_bytes()), 16384)
-                    expected_rows = sum(len(name) + 70 for name in old_added.keys() | new_added.keys())
+                    expected_rows = sum(len(name) + 134 for name, kind, _ in rows if kind == "engine")
                     self.assertGreater(expected_rows, 16384)
                     expected_error = "bounded file size exceeded"
                 self.success(self.run_engine(old, "--apply", target=target))

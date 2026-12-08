@@ -39,7 +39,7 @@
     {
       "path": ".github/scripts/scaffold-init.sh",
       "mode": "100644",
-      "sha256": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68"
+      "sha256": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb"
     },
     {
       "path": "docs/distribution/feedback.md",

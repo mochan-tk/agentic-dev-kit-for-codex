@@ -91,8 +91,8 @@ WORKFLOW_EXPORT_DIGESTS = {
 FRONTIER_EXPORT_PATH = PAYLOAD + "/.agents/skills/plan-management/scripts/frontier.sh"
 FRONTIER_EXPORT_SHA256 = "0f988399ca9f0d8a197964a8a5a5efec91bf1c1ccd18effb69544e3e238a7ca6"
 BOUNDARY_EXPORT_DIGESTS = {
-    ".github/scripts/scaffold-init.sh": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68",
-    ".github/scripts/scaffold-install.sh": "f5e7737f65993e605ccf02265b421c019d06ad4b09abe3b4581fcb327efa8c04"
+    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
+    ".github/scripts/scaffold-install.sh": "90160d7a22f08b6b01c36ba1f070442947d0c2ea878628e4706291f72c444cc8"
 }
 FINAL_EXPORT_DIGESTS = {
     ".github/distribution/payload/.github/scripts/tuning-status.sh": "4713cc2e989456f2b7dd8af71c7ef3f3a05e1b8f3b1e670e10fe38cb1d2a33c1"
@@ -137,7 +137,7 @@ PUBLIC_DOCS = (
     "docs/distribution/ongoing-improvement.md", "docs/distribution/feedback.md", "docs/parity-status.md", "docs/distribution/pr-monitor.md",
 )
 FEEDBACK_RECORD = ".github/distribution/feedback-delivery.v1.json"
-FEEDBACK_RECORD_SHA256 = "a5c9c26e5ecaed7d6eb3b1f886d8d20acd635d184aecdbd3e3878428f8f04fc5"
+FEEDBACK_RECORD_SHA256 = "94bc2360197d7c2775a2aa7a9dc3f079a738eddc272d9a553f4721d4ff106556"
 FEEDBACK_GUIDE = "docs/distribution/feedback.md"
 FEEDBACK_BLOCK_SHA256 = "6851507e47ded37aa5258d20b9a6262d1e9117cb32782e70bc6fc3207acb82f3"
 FEEDBACK_EXPORT_DIGESTS = {
@@ -148,7 +148,7 @@ FEEDBACK_TARGET_DIGESTS = {
     ".github/scripts/feedback-lib.sh": "6dd41e7c3d5f7dea6e6735226cd794bf0d356e2b85bc637f2c027d50db756f20",
     ".github/scripts/report-installer-failure.sh": "9880d074c768c694816181af1f94e0288afa9a7cc15dc22537d701fcc9bd5e07",
     ".github/scripts/scaffold-init.ps1": "b5c36c6bb0c59b026c3492ad45e6bac16eab00426560cc8da492cae7e5d22a01",
-    ".github/scripts/scaffold-init.sh": "50908d1881865b88df17edc319a0d106b37a0670e9a03ff2c6dd9e2be5af3d68",
+    ".github/scripts/scaffold-init.sh": "81e163c820b458ddbea04a244a752cf530d7db3a9fe15592ce9f4daffc08cddb",
     "docs/distribution/feedback.md": "8183519eb660e1caa47f3b50b67b7ec7c28f5cdb0ad7ecd92ff968d858eec8b1",
     "tests/conformance/test_feedback_delivery.py": "c31029d4426e5a6615e7443e65f677ad9bc8eaf41bba94145cf21cc7fadbee01"
 }
@@ -171,9 +171,9 @@ FEEDBACK_CONTRACT = {
     "limits": "manual-not-automatic-source-hook-no-live-feedback-receiver-schedule-native-Windows-E01-runtime-or-release-claim",
 }
 ADOPTER_RECORD = ".github/distribution/adopter-ci.v1.json"
-ADOPTER_RECORD_SHA256 = "60f75c747bd28890797771ef5f19f696a5f4e34794d102b41202da6ac84771bc"
+ADOPTER_RECORD_SHA256 = "a1ea0ea8b5340af48fc7e5d7bd15fa017bfbe49976fba4361f056321e29f7caa"
 IMPROVEMENT_RECORD = ".github/distribution/ongoing-improvement.v1.json"
-IMPROVEMENT_RECORD_SHA256 = "b7e4c39d2099dbae0dd074bdaff763e416d1c6f48c31f7278aed470dd45936f0"
+IMPROVEMENT_RECORD_SHA256 = "83c176a19fc9bada804ff5f5327fdb8c02dac18fbbd593649736515ad7cb3208"
 MONITOR_RECORD = ".github/distribution/pr-monitor.v1.json"
 MONITOR_RECORD_SHA256 = "e799965989c01509d1e16cb03f9c188f80b28cfb3e975b2e8ba68849d22ba8ff"
 MONITOR_TARGETS = tuple(sorted((".github/scripts/pr-monitor.py", "README.md",

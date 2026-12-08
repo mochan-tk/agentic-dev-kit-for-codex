@@ -174,18 +174,16 @@ set -eu
         change_payload(self.source, removals=(EXTRA,), permute=lambda rows: rows[11:] + rows[:11])
         self.new = self.commit(self.source)
         self.recovery = self.base / "deletion recovery"
-        self.success(self.run_entry("--apply"))
+        for mode in ("--dry-run", "--apply"):
+            result = self.run_entry(mode)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("deletions are not supported in v1; the source's manifest retires a path", result.stderr)
+            self.assertIn(EXTRA, result.stderr)
+            self.assertEqual(before, self.snapshot())
+            self.assertFalse((self.recovery / "transaction").exists())
+            if mode == "--dry-run":
+                self.assertFalse(self.recovery.exists())
         self.assertFalse((self.recovery / "old" / PARITY).exists())
-        tx = self.recovery / "transaction"
-        records = [row.split("\t") for row in (tx / "files.tsv").read_text().splitlines()]
-        self.assertEqual(1, len(records))
-        self.assertEqual(EXTRA, records[0][1])
-        self.assertEqual("-", records[0][3])
-        self.assertFalse((self.target / EXTRA).exists())
-        self.assertEqual(before[EXTRA][2], (tx / "before-0").read_bytes())
-        self.success(self.rollback("--apply"))
-        self.assertEqual(before, self.snapshot())
-        self.assertEqual(0o644, stat.S_IMODE((self.target / EXTRA).stat().st_mode))
 
     def test_standalone_entry_documents_explicit_inputs(self):
         result = subprocess.run([shutil.which("bash"), str(ROOT / ENTRY), "--help"],
