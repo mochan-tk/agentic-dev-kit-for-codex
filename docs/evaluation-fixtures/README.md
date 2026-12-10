@@ -30,7 +30,7 @@ source: its record supports only the setup failure, not a code diagnosis.
 
 Inputs were authored for this repository; they are not copied private logs,
 transcripts or historical Task failures. The tiny Python source is outside the
-47-file installed payload and adds no product feature. No connection to held
+installed payload and adds no product feature. No connection to held
 work, live E01, T12/runtime or the original 136 scenarios is implied.
 
 ## Check the supplied artifacts offline

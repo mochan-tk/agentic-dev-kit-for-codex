@@ -2653,7 +2653,7 @@ sys.exit(result.returncode)
         self.assertEqual(0, result.returncode, result.stderr)
         payload = ROOT / PAYLOAD
         files = [p for p in payload.rglob("*") if p.is_file()]
-        self.assertEqual(47, len(files))
+        self.assertEqual(49, len(files))
         for source in files:
             installed = self.target / source.relative_to(payload)
             self.assertEqual(source.read_bytes(), installed.read_bytes())

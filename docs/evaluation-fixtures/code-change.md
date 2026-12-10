@@ -47,7 +47,7 @@ the task. The public reference covers exact capacity, zero capacity, already
 full with zero incoming, empty-to-full, below capacity and overflow.
 
 All notes and source are authored toy data, not private user artifacts or
-historical failure records. The pack is outside the 47-file installed payload;
+historical failure records. The pack is outside the installed payload;
 it does not repair a product bug, rerun E01 or revive held work or T12/runtime.
 
 ## Check fixture consistency offline

@@ -55,7 +55,8 @@ def main():
         source[sensor.CONFIG] = (json.dumps(config, indent=2) + "\n").encode()
         sensor.configuration(source[sensor.CONFIG])
         code = sensor.read_file(target, args.code_workflow)
-        sensor.code_contract(code, config["checks"])
+        gate = sensor.gate_controls(target)
+        sensor.code_contract(code, config["checks"], gate=bool(gate))
         present = []
         for path, data in source.items():
             destination = sensor.safe_path(target, path)
@@ -63,7 +64,8 @@ def main():
                 need(sensor.read_file(target, path) == data, "addon collision; no overwrite supported: " + path)
                 present.append(path)
         need(not present or len(present) == len(source), "partial addon preimage; inspect and recover manually")
-        need(sensor.workflow_paths(target) == sorted([args.code_workflow] + ([sensor.META] if present else [])),
+        expected = [args.code_workflow] + ([sensor.META] if present else []) + ([sensor.GATE_WORKFLOW] if gate else [])
+        need(sensor.workflow_paths(target) == sorted(expected),
              "unsupported or duplicate workflow producer")
         if present:
             sensor.local_drift(target)
@@ -74,7 +76,7 @@ def main():
             return 0
         # Validate all inputs and destinations again immediately before creation.
         need(sensor.read_file(target, args.code_workflow) == code
-             and sensor.read_file(target, sensor.RITUAL) == ritual,
+             and sensor.read_file(target, sensor.RITUAL) == ritual and sensor.gate_controls(target) == gate,
              "adopter input changed during preview")
         for path in source:
             need(not sensor.safe_path(target, path).exists(), "destination appeared before apply")

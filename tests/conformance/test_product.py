@@ -335,7 +335,7 @@ class ProductTests(unittest.TestCase):
         original = path.read_text()
         for before, after in (
             (self.checker.COMPANION_REVISION, "main"),
-            ("expected=" + self.checker.WORKFLOW_EXPORT_DIGESTS[".github/scripts/governance-status.sh"], "expected=" + "0"*64),
+            ("expected=" + hashlib.sha256((ROOT / self.checker.PUBLISHED_GOVERNANCE).read_bytes()).hexdigest(), "expected=" + "0"*64),
             ("curl --disable --fail", "curl --disable"),
             ('[ "${actual%% *}" = "$expected" ]', "true"),
             ("  trap cleanup EXIT\n", ""),

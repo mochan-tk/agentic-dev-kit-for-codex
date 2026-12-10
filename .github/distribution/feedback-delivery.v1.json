@@ -44,7 +44,7 @@
     {
       "path": "docs/distribution/feedback.md",
       "mode": "100644",
-      "sha256": "8183519eb660e1caa47f3b50b67b7ec7c28f5cdb0ad7ecd92ff968d858eec8b1"
+      "sha256": "ea5a4bbfe35e638265920856a4e1528940cfc3ae22322d148e195c5c8195e818"
     },
     {
       "path": "tests/conformance/test_feedback_delivery.py",

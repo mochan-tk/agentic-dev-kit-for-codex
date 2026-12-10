@@ -102,7 +102,7 @@ still requires the manual review described in the
 failure advice. An initial HTTP failure before Bash starts cannot print these
 links; a `curl | bash` caller still needs `pipefail` to observe that failure.
 
-The form, guide and explicit sender are outside the unchanged 47-file payload.
+The form, guide and explicit sender are outside the installed payload.
 The three [read-only checks](companion-checks.md) remain separate. Receiving
 [classification and labels](ongoing-improvement.md) are explicit operations;
 title recognition is not consent or identity proof. No receiver workflow or

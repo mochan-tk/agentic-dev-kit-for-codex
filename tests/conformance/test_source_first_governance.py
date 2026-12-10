@@ -106,8 +106,11 @@ print(raw)
 
     def run_script(self, script, *args, sensor=False):
         self.records.write_text(json.dumps(self.api)); self.calls.write_text("")
+        # The separate-credentials probe also reads rule evaluations, check
+        # runs, collaborator roles, ownership and the final immutable tip.
+        timeout = 60 if sensor and "--agent-credentials" in args and "separate" in args else 20
         result=subprocess.run(["bash",str(script),*args],env=dict(self.env,SF_GET_ONLY="1" if sensor else "0"),
-                              cwd=self.work,capture_output=True,text=True,timeout=20)
+                              cwd=self.work,capture_output=True,text=True,timeout=timeout)
         self.log=[json.loads(x) for x in self.calls.read_text().splitlines()]
         if sensor: self.assertTrue(all(x["method"]=="GET" and x["body"] is None for x in self.log),self.log)
         return result
@@ -264,6 +267,104 @@ print(raw)
                 self.assertIn("governance.profile\tUNKNOWN",result.stdout)
         self.assertEqual(0,self.sensor(profile="team").returncode)
         self.assertFalse(any("variables" in x["endpoint"] for x in self.log))
+
+    def test_m3_shared_or_undeclared_credentials(self):
+        for profile in ("solo", "team"):
+            shared = self.sensor("--agent-credentials", "shared", profile=profile)
+            self.assertEqual(0, shared.returncode, shared.stderr)
+            self.assertIn("governance.enforcement\tACTIVE\tTier A; accident-proofing only", shared.stdout)
+            undeclared = self.sensor(profile=profile)
+            self.assertEqual(0, undeclared.returncode, undeclared.stderr)
+            self.assertIn("Tier B unverified: agent credential posture undeclared", undeclared.stdout)
+        requested = self.sensor("--agent-credentials", "separate")
+        self.assertEqual(3, requested.returncode)
+        self.assertIn("governance.declared_tier\tACTIVE\tTier B requested", requested.stdout)
+        self.assertIn("governance.enforcement\tUNCHECKABLE\tTier B unverified", requested.stdout)
+        self.assertIn("owner-reviewed repository, path and immutable SHA", requested.stdout)
+        self.assertIn("outside-collaborator identity", requested.stdout)
+        self.assertIn("exact default-branch tip", requested.stdout)
+
+    def test_m3_tier_b_requires_independent_observations(self):
+        sha, tip, tree = "1" * 40, "2" * 40, "3" * 40
+        arguments = ("--agent-credentials", "separate", "--agent-login", "worker",
+                     "--trusted-workflow", "73@" + sha)
+        rules = REPO + "/rules/branches/main?per_page=100"
+        self.api["GET " + REPO]["body"]["owner"]["type"] = "Organization"
+        self.api["GET " + REPO]["body"]["id"] = 54
+        self.api["GET " + REPO + "/rulesets/42"]["body"]["bypass_actors"] = []
+        effective = self.api["GET " + rules]["body"]
+        effective[1]["parameters"]["required_status_checks"].append(dict(context="kit-gate", integration_id=15368))
+        effective.append(dict(type="workflows", ruleset_id=77, ruleset_source_type="Organization", ruleset_source="fixture",
+                              parameters=dict(workflows=[dict(path=".github/workflows/kit-gate.yml", repository_id=73, sha=sha)])))
+        # Satisfy the unrelated org merge queue check for a complete sensor run.
+        effective.append(dict(type="merge_queue", parameters={}, ruleset_id=42, ruleset_source_type="Repository", ruleset_source="fixture/adopter"))
+        self.put(REPO + "/contents/.github/workflows?ref=main", [dict(type="file", name="ci.yml")])
+        self.put(REPO + "/contents/.github/workflows/ci.yml?ref=main", raw="on: [pull_request, merge_group]\n")
+        org_ruleset = "orgs/fixture/rulesets/77"
+        self.put(org_ruleset, dict(id=77, source_type="Organization", source="fixture", enforcement="active",
+                                   bypass_actors=[], updated_at="2026-01-01T00:00:00Z",
+                                   rules=[dict(type="workflows", parameters=copy.deepcopy(effective[2]["parameters"]))]))
+        outsiders = "orgs/fixture/outside_collaborators?per_page=100"
+        self.put(outsiders, [dict(id=8, login="worker", type="User")])
+        evaluations = REPO + "/rulesets/rule-suites?ref=refs%2Fheads%2Fmain&time_period=month&per_page=100"
+        suite = dict(id=90, after_sha=tip, ref="refs/heads/main", repository_id=54, result="pass",
+                     pushed_at="2026-01-02T00:00:00Z")
+        self.put(evaluations, [suite])
+        detail = REPO + "/rulesets/rule-suites/90"
+        self.put(detail, dict(suite, rule_evaluations=[dict(rule_type="workflows", enforcement="active", result="pass",
+                                                            rule_source=dict(type="ruleset", id=77))]))
+        runs = REPO + "/commits/" + tip + "/check-runs?filter=latest&per_page=100"
+        checks = [dict(id=i, name=name, app=dict(id=15368), head_sha=tip, status="completed", conclusion="success")
+                  for i, name in enumerate([*CHECKS, "kit-gate"], 1)]
+        self.put(runs, dict(total_count=len(checks), check_runs=checks))
+        self.put(REPO + "/commits/main", dict(sha=tip, commit=dict(tree=dict(sha=tree))))
+        owners_tree = REPO + "/git/trees/" + tree + "?recursive=1"
+        files = [".github/CODEOWNERS", ".github/workflows/kit-gate.yml",
+                 ".github/scripts/check-kit-gate.py", ".github/scripts/check-task-ritual.sh"]
+        self.put(owners_tree, dict(sha=tree, truncated=False, tree=[dict(path=path, mode="100644", type="blob") for path in files]))
+        owners = REPO + "/contents/.github/CODEOWNERS?ref=" + tip
+        self.put(owners, raw="# production owners\n* @reviewer\n")
+        self.put(REPO + "/codeowners/errors?ref=" + tip, dict(errors=[]))
+        for name, account_id in (("worker", 8), ("reviewer", 9)):
+            self.put(REPO + f"/collaborators/{name}/permission", dict(user=dict(login=name, type="User", id=account_id),
+                                                                      permission="write", role_name="write"))
+        good = self.sensor(*arguments)
+        self.assertEqual(0, good.returncode, good.stdout + good.stderr)
+        self.assertIn("governance.enforcement\tACTIVE\tTier B;", good.stdout)
+        self.assertIn("successful checks at " + tip, good.stdout)
+        self.assertNotIn(REPO + "/commits/main/check-runs?filter=latest&per_page=100",
+                         [call["endpoint"] for call in self.log])
+        observations = copy.deepcopy(self.api)
+        for reason, mutate in (
+            ("immutable SHA", lambda: self.api["GET " + rules]["body"][2]["parameters"]["workflows"][0].update(sha="0"*40)),
+            ("immutable SHA", lambda: self.api["GET " + rules]["body"][2]["parameters"]["workflows"][0].update(repository_id=88)),
+            ("immutable SHA", lambda: self.api["GET " + rules]["body"][2]["parameters"]["workflows"][0].update(ref="refs/heads/main")),
+            ("required kit-gate", lambda: self.api["GET " + rules]["body"][1]["parameters"]["required_status_checks"][-1].update(integration_id=99)),
+            ("independent code-owner review", lambda: self.api["GET " + rules]["body"][0]["parameters"].update(require_code_owner_review=False)),
+            ("no bypass", lambda: self.api["GET " + org_ruleset]["body"]["bypass_actors"].append(dict(actor_id=8, actor_type="User", bypass_mode="always"))),
+            ("CODEOWNER covering", lambda: self.put(owners, raw="* @reviewer\n/.github/ @worker\n")),
+            ("CODEOWNER covering", lambda: self.put(owners, raw="* @worker\n")),
+            ("CODEOWNER covering", lambda: self.api["GET " + owners_tree]["body"]["tree"][0].update(mode="120000")),
+            ("CODEOWNER covering", lambda: self.api["GET " + REPO + "/collaborators/reviewer/permission"]["body"].update(role_name="read", permission="read")),
+            ("non-admin", lambda: self.api["GET " + REPO + "/collaborators/worker/permission"]["body"].update(role_name="admin", permission="admin")),
+            ("outside-collaborator identity", lambda: self.put(outsiders, [])),
+            ("outside-collaborator identity", lambda: self.put(outsiders, rc=1)),
+            ("exact default-branch tip", lambda: self.api["GET " + runs]["body"]["check_runs"][-1].update(head_sha="0"*40)),
+            ("exact default-branch tip", lambda: self.api["GET " + runs]["body"]["check_runs"][-1].update(status="in_progress", conclusion=None)),
+            ("exact default-branch tip", lambda: self.api["GET " + runs]["body"]["check_runs"][-1].update(conclusion="skipped")),
+            ("exact default-branch tip", lambda: self.api["GET " + runs]["body"]["check_runs"][0].update(conclusion="neutral")),
+            ("current-tip evaluation", lambda: self.api["GET " + detail]["body"]["rule_evaluations"][0]["rule_source"].update(id=88)),
+            ("current-tip evaluation", lambda: self.api["GET " + detail]["body"]["rule_evaluations"][0].update(result="bypass")),
+            ("current-tip evaluation", lambda: self.api["GET " + org_ruleset]["body"].update(updated_at="2026-01-02T00:00:01Z")),
+        ):
+            with self.subTest(reason=reason):
+                self.api = copy.deepcopy(observations)
+                mutate()
+                result = self.sensor(*arguments)
+                self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+                row = next(row for row in result.stdout.splitlines() if row.startswith("governance.enforcement\t"))
+                self.assertIn("Tier B unverified", row)
+                self.assertIn(reason, row)
 
     def test_g003_solo_minimum_and_stronger_observations(self):
         self.assertEqual(0,self.sensor(profile="solo").returncode)

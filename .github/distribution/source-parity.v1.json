@@ -455,10 +455,11 @@
       "destination": "README.md",
       "source_path": "README.md",
       "source_blob": "76480f3ae0458926d854e62f51d10958ff229bd3",
-      "target_sha256": "a3fb829b85281db8ae63a0cfdb3f9027197d9578edd6cf5c4d8e1c0a5f3fe893",
+      "target_sha256": "0ba543d35fbc6a309f632bb78182a3c3d95c80d24ec5982afd38ddba28573705",
       "adaptations": [
         "Replace source-repository history/marketing with generic adopter entry or empty instance ledger; do not export source acceptance as adopter truth.",
-        "Align the seed README with the required desktop app, prepared specification, primary-folder project, explicit Skill loading and entry-specific staging; preserve existing adopter README bytes."
+        "Align the seed README with the required desktop app, prepared specification, primary-folder project, explicit Skill loading and entry-specific staging; preserve existing adopter README bytes.",
+        "Document the default PR gate and owner activation of enforcement."
       ]
     },
     {
@@ -480,8 +481,11 @@
       ]
     }
   ],
-  "payload_layout_sha256": "763ea43ca7f79b9774867e012ec92f742bc2cbb382f8fe46736f18cf945fc987",
-  "added_payload_files": [],
+  "payload_layout_sha256": "d93d5c7fb5aac46f5eb7e4222062e17e6afa76c0dd5d005e6a7721097b4d656a",
+  "added_payload_files": [
+    ".github/scripts/check-kit-gate.py",
+    ".github/workflows/kit-gate.yml"
+  ],
   "removed_payload_files": [],
   "context_kickoff": {
     "schema": "builtin-context-kickoff/v1",
@@ -514,7 +518,7 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "sha256": "a3fb829b85281db8ae63a0cfdb3f9027197d9578edd6cf5c4d8e1c0a5f3fe893"
+        "sha256": "0ba543d35fbc6a309f632bb78182a3c3d95c80d24ec5982afd38ddba28573705"
       }
     ]
   },
@@ -791,7 +795,7 @@
       {
         "path": ".github/scripts/governance-status.sh",
         "mode": "100644",
-        "sha256": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023"
+        "sha256": "19b9e04bea89c1d487ccad785f60d3bbd7f8558a1966df0ddaa272465c5b253c"
       },
       {
         "path": ".github/scripts/worktree-preflight.sh",
@@ -801,7 +805,7 @@
       {
         "path": "tests/conformance/test_source_first_governance.py",
         "mode": "100644",
-        "sha256": "f61833188bad887719cef5585d103da2bbda08fef76db12f598c56efa992dece"
+        "sha256": "8ccbba68424c159072c199e6401bfc3c5da965023329d6f8cfc1589a996f1849"
       },
       {
         "path": "tests/conformance/test_source_first_procedures.py",
@@ -900,7 +904,7 @@
       {
         "path": "tests/conformance/test_installer_update.py",
         "mode": "100644",
-        "sha256": "521f097e928825cd37b81214f18467686cad158f7459c2e757638978f1528322"
+        "sha256": "560838829e60728d1d4afc389cfd39c7be3efbe96f68c2e808a25a305925ed39"
       }
     ]
   },
@@ -928,7 +932,7 @@
       {
         "path": ".github/distribution/payload.v1.tsv",
         "mode": "100644",
-        "sha256": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756"
+        "sha256": "0a7bb3244e9aeae888a9e27af59f9d7f1a9ab89006444499aaa1fbbe4241d274"
       },
       {
         "path": ".github/distribution/payload/.agents/skills/plan-management/SKILL.md",
@@ -998,17 +1002,17 @@
       {
         "path": ".github/scripts/governance-status.sh",
         "mode": "100644",
-        "sha256": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023"
+        "sha256": "19b9e04bea89c1d487ccad785f60d3bbd7f8558a1966df0ddaa272465c5b253c"
       },
       {
         "path": "tests/conformance/test_source_first_governance.py",
         "mode": "100644",
-        "sha256": "f61833188bad887719cef5585d103da2bbda08fef76db12f598c56efa992dece"
+        "sha256": "8ccbba68424c159072c199e6401bfc3c5da965023329d6f8cfc1589a996f1849"
       },
       {
         "path": "tests/conformance/test_installer.py",
         "mode": "100644",
-        "sha256": "e0a6614643933fbf2e9a7f018454b791b580f6ef8769e57015962a5dd93362f0"
+        "sha256": "5bffb36ec0e791f5ea92188e4edaae0d43b94b5428e745efb996da63efb08956"
       },
       {
         "path": "tests/conformance/test_workflow_parity.py",
@@ -1026,8 +1030,8 @@
           "sha256": "ef3d941abb98b95e71d17bd43d4313dde7be0c62c2322d4e2dc7f6ced8546a28"
         },
         "target_mode": "100644",
-        "target_sha256": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756",
-        "target_blob": "8a07e664bdcd02191a5c3bc73576906e5ddac22f"
+        "target_sha256": "0a7bb3244e9aeae888a9e27af59f9d7f1a9ab89006444499aaa1fbbe4241d274",
+        "target_blob": "74be7a6236890e86eb609bda209dddb3ce9dfcec"
       },
       {
         "path": ".github/distribution/payload/.agents/skills/plan-management/SKILL.md",
@@ -1194,8 +1198,8 @@
           "sha256": "ebd7d548506797edc5ee04c7203b468d7ec69417b0bcb06d7fde88fb53593624"
         },
         "target_mode": "100644",
-        "target_sha256": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023",
-        "target_blob": "b10e3e10c5d967582cbbd693e99774ac21d5f4fc"
+        "target_sha256": "19b9e04bea89c1d487ccad785f60d3bbd7f8558a1966df0ddaa272465c5b253c",
+        "target_blob": "b565324da69e00540655e523848d620104922c08"
       },
       {
         "path": "tests/conformance/test_source_first_governance.py",
@@ -1206,8 +1210,8 @@
           "sha256": "f496f8e29f0bdc60ca3d4572c9fc64822e800a52d4465f71783d29c4e39c89bb"
         },
         "target_mode": "100644",
-        "target_sha256": "f61833188bad887719cef5585d103da2bbda08fef76db12f598c56efa992dece",
-        "target_blob": "ed2b9816ed1c894ea26ed22a93375676ef94b0cc"
+        "target_sha256": "8ccbba68424c159072c199e6401bfc3c5da965023329d6f8cfc1589a996f1849",
+        "target_blob": "78f1c1bb8861417a733f65536b46827848441fe5"
       }
     ]
   },
@@ -1279,12 +1283,12 @@
       {
         "path": ".github/distribution/adopter-ci/check-adopter-ci.py",
         "mode": "100644",
-        "sha256": "f81ff40e40c9f3109c2acbfdafdaf882447729cdd658d3ea68ae3743ea3bf73d"
+        "sha256": "7f57b4473ab1ffa98554a8bfc62d780db8e5c0b454f2811d5d188d4a3b69162b"
       },
       {
         "path": ".github/distribution/payload.v1.tsv",
         "mode": "100644",
-        "sha256": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756"
+        "sha256": "0a7bb3244e9aeae888a9e27af59f9d7f1a9ab89006444499aaa1fbbe4241d274"
       },
       {
         "path": ".github/distribution/payload/.github/scripts/check-task-ritual.sh",
@@ -1309,52 +1313,52 @@
       {
         "path": "docs/distribution/adopter-ci.md",
         "mode": "100644",
-        "sha256": "0f6f3ac3a6815cde87ba889e6160a540f406959f7b2efef0f9858b6696b299cb"
+        "sha256": "2f52cf26c607f34cdf6b4bce6c54aa1fd3e6dc1fdddbe70ed6e22d46f4b30922"
       },
       {
         "path": "docs/distribution/source-first-installer.md",
         "mode": "100644",
-        "sha256": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6"
+        "sha256": "393d24cea2a421da06f0f904567d189f9c429a742c73394b38773b5774ba69df"
       },
       {
         "path": "docs/known-limitations.md",
         "mode": "100644",
-        "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
+        "sha256": "6df683c5df5e5d60b041373ae59ac6b0ea9a25d32ed73c215f10e3579bb24a1b"
       },
       {
         "path": "docs/product-scope.md",
         "mode": "100644",
-        "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
+        "sha256": "34bc96bf9d62e12dab20394102bf1317050587a95dffdeec4a5b4dd75c8c7c0a"
       },
       {
         "path": "docs/provenance.md",
         "mode": "100644",
-        "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
+        "sha256": "384df4a1fbec8a5c6989b315dc0d12ed8d18e8018fd785cee57fc3193e38884c"
       },
       {
         "path": "tests/conformance/test_adopter_ci.py",
         "mode": "100644",
-        "sha256": "5c31532a3540f45c4b75f51fdc7a8c829584b73fc817be5d241fc0740e64c2e3"
+        "sha256": "bb75b5c615a5b830176565f8ac062f7f430da7ad7ff34ab2991cc0f9dc73d8fa"
       },
       {
         "path": "tests/conformance/test_installer.py",
         "mode": "100644",
-        "sha256": "e0a6614643933fbf2e9a7f018454b791b580f6ef8769e57015962a5dd93362f0"
+        "sha256": "5bffb36ec0e791f5ea92188e4edaae0d43b94b5428e745efb996da63efb08956"
       },
       {
         "path": "tests/conformance/test_installer_bootstrap.py",
         "mode": "100644",
-        "sha256": "a36f6efb6cf6c7ac4cb68f8167bbf1460c356cdec4cfcf8e8a494058b32080c4"
+        "sha256": "974efdf16dec9a3a114ee39ecc854208d6d264062c752e7b95cea941dc589184"
       },
       {
         "path": "tests/conformance/test_installer_update.py",
         "mode": "100644",
-        "sha256": "521f097e928825cd37b81214f18467686cad158f7459c2e757638978f1528322"
+        "sha256": "560838829e60728d1d4afc389cfd39c7be3efbe96f68c2e808a25a305925ed39"
       },
       {
         "path": "tests/conformance/test_product.py",
         "mode": "100644",
-        "sha256": "6efe7c59dea3140757ffc3c6520893342ae250fc82296627063ab9e02fa72a9e"
+        "sha256": "a5b753ffe38503a100c58c2ca7e41943ca0ff5fdb8106747e865527b9a94bade"
       },
       {
         "path": "tests/conformance/test_workflow_parity.py",
@@ -1408,7 +1412,7 @@
       {
         "path": ".github/distribution/payload.v1.tsv",
         "mode": "100644",
-        "sha256": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756"
+        "sha256": "0a7bb3244e9aeae888a9e27af59f9d7f1a9ab89006444499aaa1fbbe4241d274"
       },
       {
         "path": ".github/distribution/payload/.github/scripts/tuning-status.sh",
@@ -1418,7 +1422,7 @@
       {
         "path": ".github/scripts/governance-status.sh",
         "mode": "100644",
-        "sha256": "d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023"
+        "sha256": "19b9e04bea89c1d487ccad785f60d3bbd7f8558a1966df0ddaa272465c5b253c"
       },
       {
         "path": ".github/scripts/scaffold-init.sh",
@@ -1438,27 +1442,27 @@
       {
         "path": ".github/scripts/setup-adopter-ci.py",
         "mode": "100644",
-        "sha256": "bc71de2c2dbc35bd7d2a53749b710e54618d7286d24784720eda261c39b4993c"
+        "sha256": "9bc5b99b37e57443402cdc2af02dcaeb05c842a727f47c9d86037854bd0f49b1"
       },
       {
         "path": "docs/distribution/adopter-ci.md",
         "mode": "100644",
-        "sha256": "0f6f3ac3a6815cde87ba889e6160a540f406959f7b2efef0f9858b6696b299cb"
+        "sha256": "2f52cf26c607f34cdf6b4bce6c54aa1fd3e6dc1fdddbe70ed6e22d46f4b30922"
       },
       {
         "path": "docs/distribution/companion-checks.md",
         "mode": "100644",
-        "sha256": "157e9a501961391c5832f37bd082bdd8f3096b59d0101b845c4ac497a3ffdfd4"
+        "sha256": "0fe689977821069548f4f2d42662a307e338771359c39d4337885868864393f6"
       },
       {
         "path": "docs/distribution/source-first-installer.md",
         "mode": "100644",
-        "sha256": "1e5b2982c6bc3d55d330221dc2026bec64acc5d2eaf0f23a5091f5d3ccaf2ad6"
+        "sha256": "393d24cea2a421da06f0f904567d189f9c429a742c73394b38773b5774ba69df"
       },
       {
         "path": "docs/known-limitations.md",
         "mode": "100644",
-        "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
+        "sha256": "6df683c5df5e5d60b041373ae59ac6b0ea9a25d32ed73c215f10e3579bb24a1b"
       },
       {
         "path": "docs/parity-status.md",
@@ -1468,17 +1472,17 @@
       {
         "path": "docs/product-scope.md",
         "mode": "100644",
-        "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
+        "sha256": "34bc96bf9d62e12dab20394102bf1317050587a95dffdeec4a5b4dd75c8c7c0a"
       },
       {
         "path": "docs/provenance.md",
         "mode": "100644",
-        "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
+        "sha256": "384df4a1fbec8a5c6989b315dc0d12ed8d18e8018fd785cee57fc3193e38884c"
       },
       {
         "path": "tests/conformance/test_companion_access.py",
         "mode": "100644",
-        "sha256": "77c1cccb9e016390bd75c12214668e7d909ebd86a66394cb4c101b83aebb8f44"
+        "sha256": "3b63f015379ea2eea0bbc885c6a637a2257fbfbc69cb322e85e8927b1aa65dcd"
       },
       {
         "path": "tests/conformance/test_connector_validation.py",
@@ -1488,12 +1492,12 @@
       {
         "path": "tests/conformance/test_final_boundary.py",
         "mode": "100644",
-        "sha256": "3d9331ca38dd6f1fc4a30ccac03aff4df807868dbe45d7d8e1b48d9c01230bed"
+        "sha256": "e2affa75290cfe0f492375e7770cca52e69bb843111425bcdd9e303196bf412a"
       },
       {
         "path": "tests/conformance/test_installer.py",
         "mode": "100644",
-        "sha256": "e0a6614643933fbf2e9a7f018454b791b580f6ef8769e57015962a5dd93362f0"
+        "sha256": "5bffb36ec0e791f5ea92188e4edaae0d43b94b5428e745efb996da63efb08956"
       }
     ],
     "export_adaptations": [

@@ -14,7 +14,7 @@ counterparts are adopter seeds. Installing over the kit can collide with existin
 files and confuse which instructions apply. Copying Skills into a second root
 `.agents/skills/` tree would create duplicate sources and ambiguous provenance.
 Do not copy, symlink, tune or install payload files into the contributor layout
-as a maintainer-mode setup step. Keep the 47 canonical files under
+as a maintainer-mode setup step. Keep the 49 canonical files under
 `.github/distribution/payload/` and use the map to find them.
 
 ## Start a session
