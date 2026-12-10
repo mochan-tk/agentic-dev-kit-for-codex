@@ -18,10 +18,13 @@ set -uo pipefail
 usage() {
   echo "Usage: governance-status.sh -R owner/repo [--profile solo|team|single-maintainer]" >&2
   echo "       --checks ctx1,ctx2,... --posture source-template|adopter" >&2
+  echo "       [--agent-credentials shared|separate] [--agent-login LOGIN]" >&2
+  echo "       [--trusted-workflow REPOSITORY_ID@COMMIT_SHA]" >&2
   exit 2
 }
 
 REPO="" PROFILE="" POSTURE="" CHECKS=""
+CREDENTIALS="" AGENT_LOGIN="" TRUSTED_WORKFLOW=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -R|--repo) [ -n "${2:-}" ] || usage; REPO="$2"; shift 2 ;;
@@ -30,9 +33,15 @@ while [ $# -gt 0 ]; do
       shift 2 ;;
     --checks) [ -n "${2:-}" ] || usage; CHECKS="$2"; shift 2 ;;
     --posture) case "${2:-}" in source-template|adopter) POSTURE="$2" ;; *) usage ;; esac; shift 2 ;;
+    --agent-credentials) case "${2:-}" in shared|separate) CREDENTIALS="$2" ;; *) usage ;; esac; shift 2 ;;
+    --agent-login) [[ "${2:-}" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$ ]] || usage; AGENT_LOGIN="$2"; shift 2 ;;
+    --trusted-workflow) [[ "${2:-}" =~ ^[1-9][0-9]{0,14}@[0-9a-f]{40}$ ]] || usage; TRUSTED_WORKFLOW="$2"; shift 2 ;;
     *) usage ;;
   esac
 done
+[ "$CREDENTIALS" = separate ] || { [ -z "$AGENT_LOGIN" ] && [ -z "$TRUSTED_WORKFLOW" ]; } || usage
+# The qualified issuer and REST evidence below are specific to GitHub.com.
+if [ "$CREDENTIALS" = separate ]; then export GH_HOST="${GH_HOST:-github.com}"; fi
 [ -n "$POSTURE" ] || usage
 [[ "$REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || usage
 [[ "$CHECKS" =~ ^[A-Za-z0-9._/\ -]+(,[A-Za-z0-9._/\ -]+)*$ ]] || usage
@@ -106,7 +115,7 @@ emit() {
 }
 
 fetch repo "repos/$REPO"
-DEFB="" OWNER=""
+DEFB="" OWNER="" TIP_SHA=""
 if valid repo 'length==1 and (.[0]|type=="object" and (.default_branch|type)=="string" and (.default_branch|test("^[^[:cntrl:]]+$")) and (.owner.type=="User" or .owner.type=="Organization") and (.private|type)=="boolean")'; then
   DEFB="$(jqr '.default_branch // empty' repo)"; OWNER="$(jqr '.owner.type // empty' repo)"
 fi
@@ -118,7 +127,16 @@ if [ -n "$DEFB" ]; then
     jq -s 'add' "$WORK/rules.json" > "$WORK/rules.complete" && mv "$WORK/rules.complete" "$WORK/rules.json" || echo fail > "$WORK/rules.rc"
   fi
   fetch wf "repos/$REPO/actions/permissions/workflow"
-  fetch runs "repos/$REPO/commits/$BRANCH_URI/check-runs?filter=latest&per_page=100" page
+  check_ref="$BRANCH_URI"
+  if [ "$CREDENTIALS" = separate ]; then
+    fetch tip "repos/$REPO/commits/$BRANCH_URI"
+    if valid tip 'def sha: type=="string" and length==40 and test("^[0-9a-f]+$");
+      length==1 and (.[0] | (.sha|sha) and (.commit.tree.sha|sha))'; then TIP_SHA="$(jqr '.sha' tip)"; fi
+    check_ref="$TIP_SHA"
+  fi
+  if [ -n "$check_ref" ]; then
+    fetch runs "repos/$REPO/commits/$check_ref/check-runs?filter=latest&per_page=100" page
+  else echo fail > "$WORK/runs.rc"; fi
   valid_runs || true
   valid wf 'length==1 and (.[0]|type=="object" and (.default_workflow_permissions=="read" or .default_workflow_permissions=="write") and (.can_approve_pull_request_reviews|type)=="boolean")' || true
 else
@@ -297,6 +315,7 @@ rule_row required_checks.strict_policy "$RSCN" "$STRICT" "$CQ" "no required_stat
 # not an installation ID) is informational N/A for solo, required for team.
 printf '%s\n' "$CHECKS" | tr ',' '\n' > "$WORK/ctxs"
 COMMON_OBS=unknown
+TIER_REQUIRED_CHECKS=1
 if [ "$(st runs)" = ok ]; then
   COMMON_OBS="$(jq -sr --arg checks "$CHECKS" '($checks|split(",")) as $want | [.[].check_runs[]|select(.name as $n|$want|index($n))|.app.id] | unique|length' "$WORK/runs.json")"
 fi
@@ -316,6 +335,9 @@ EOF
     obs="$(jq -rn --arg c "$ctx" '[inputs.check_runs[]?|select(.name==$c)|.app.id // "none"]
       | unique|map(tostring)|join(",") | if . == "" then "none" else . end' "$WORK/runs.json")"
     if ! jq -es --arg c "$ctx" 'all(.[].check_runs[]|select(.name==$c); (.app.id|type)=="number" and .app.id>=0 and (.app.id|floor)==.app.id)' "$WORK/runs.json" >/dev/null 2>&1; then obs=invalid; fi
+  fi
+  if ! [[ "$pres" =~ ^[1-9][0-9]*$ && "$cfg" =~ ^[0-9]+$ && "$cfg" = "$obs" ]]; then
+    TIER_REQUIRED_CHECKS=0
   fi
   if [ "$pres" = unknown ]; then emit "required_checks.context.$ctx" UNKNOWN "effective rules unavailable" "$BASE"
   elif [ "$pres" -gt 0 ]; then emit "required_checks.context.$ctx" ACTIVE "required by effective rules$CQ" "$BASE"
@@ -446,6 +468,154 @@ while IFS="$TAB" read -r rid rtyp rsrc; do
     emit "bypass.ruleset.$rid" UNKNOWN "ruleset detail unavailable ($rtyp:$rsrc)" "$BASE"
   fi
 done < "$WORK/srcs"
+
+# For Tier B, check a supported, unambiguous CODEOWNERS form at one commit:
+# .github/CODEOWNERS is a regular blob with a single global, individual owner.
+# This covers the workflow, checker, lock and ownership file itself. Other
+# patterns, teams and locations still use the ordinary tuning report above.
+tier_owner_login() {
+  local tree commit
+  [ "$POSTURE" = adopter ] && [ -n "$TIP_SHA" ] || return 1
+  tree="$(jqr '.commit.tree.sha' tip)"; commit="$TIP_SHA"
+  fetch owners_tree "repos/$REPO/git/trees/$tree?recursive=1"
+  valid owners_tree "length==1 and (.[0] | .sha==\"$tree\" and .truncated==false and
+    (.tree as \$entries | all([\".github/CODEOWNERS\",\".github/workflows/kit-gate.yml\",
+      \".github/scripts/check-kit-gate.py\",\".github/scripts/check-task-ritual.sh\"][];
+      . as \$path | [\$entries[]|select(.path==\$path)] | length==1 and
+      (.[0] | .mode==\"100644\" and .type==\"blob\"))))" || return 1
+  fetch owners_at_tip "repos/$REPO/contents/.github/CODEOWNERS?ref=$commit" raw
+  [ "$(st owners_at_tip)" = ok ] || return 1
+  fetch owners_errors "repos/$REPO/codeowners/errors?ref=$commit"
+  valid owners_errors 'length==1 and .[0].errors==[]' || return 1
+  jq -Rers 'split("\n") | map(gsub("^[ \\t]+|[ \\t\\r]+$";""))
+    | map(select(length>0 and (startswith("#")|not))) | select(length==1) | .[0]
+    | capture("^\\*[ \\t]+@(?<owner>[A-Za-z0-9][A-Za-z0-9-]{0,38})$").owner' "$WORK/owners_at_tip.json"
+}
+
+# Bind each permissions record to a named user. The agent's role must be a
+# standard, non-administrative role; an owner must have write access.
+tier_user_id() {
+  local login="$1" role_filter="$2"
+  fetch identity "repos/$REPO/collaborators/$login/permission"
+  valid identity 'length==1' || return 1
+  jq -er --arg login "$login" "select(.user.type==\"User\" and
+    (.user.login|ascii_downcase)==(\$login|ascii_downcase) and
+    (.user.id | type==\"number\" and .>0 and floor==.) and ($role_filter)) | .user.id" "$WORK/identity.json"
+}
+
+# Qualify the required workflow's own ruleset independently of the check name.
+# A rule suite describes the actual update to the observed tip. Reject updates
+# with ambiguous, bypassed, or older evaluations of this ruleset configuration.
+tier_workflow_evaluation() {
+  local ruleset="$1" suite repository branch modified
+  [ -n "$TIP_SHA" ] && [ "$(st "rs$ruleset")" = ok ] || return 1
+  repository="$(jq -er '.id | select(type=="number" and .>0 and floor==.)' "$WORK/repo.json")" || return 1
+  modified="$(jq -er --slurpfile active "$WORK/rules.json" --argjson rule "$ruleset" '
+    [$active[0][] | select(.ruleset_id==$rule and .type=="workflows") | .parameters.workflows] as $workflows |
+    select(($workflows|length)==1 and [.rules[] | select(.type=="workflows") | .parameters.workflows]==$workflows) |
+    .updated_at|fromdateiso8601' "$WORK/rs$ruleset.json" 2>/dev/null)" || return 1
+  branch="refs/heads/$DEFB"
+  fetch evaluations "repos/$REPO/rulesets/rule-suites?ref=refs%2Fheads%2F$BRANCH_URI&time_period=month&per_page=100" page
+  valid evaluations 'length>0 and length<=20 and all(.[];type=="array" and length<=100) and (.[-1]|length)<100' || return 1
+  suite="$(jq -ers --arg ref "$branch" --arg tip "$TIP_SHA" --argjson repo "$repository" '
+    [.[][] | select(.ref==$ref and .after_sha==$tip and .repository_id==$repo)] |
+    select(length==1) | .[0] | select(.result=="pass") | .id |
+    select(type=="number" and .>0 and floor==.)' "$WORK/evaluations.json")" || return 1
+  fetch evaluation "repos/$REPO/rulesets/rule-suites/$suite"
+  valid evaluation 'length==1' || return 1
+  jq -e --arg ref "$branch" --arg tip "$TIP_SHA" --argjson repo "$repository" --argjson suite "$suite" \
+    --argjson rule "$ruleset" --argjson modified "$modified" '
+    .id==$suite and .repository_id==$repo and .ref==$ref and .after_sha==$tip and .result=="pass"
+    and (.pushed_at|fromdateiso8601)>$modified
+    and ([.rule_evaluations[] | select(.rule_source.type=="ruleset" and .rule_source.id==$rule
+      and .enforcement=="active" and .rule_type=="workflows")] |
+      length==1 and .[0].result=="pass")' "$WORK/evaluation.json" >/dev/null
+}
+
+tier_report() {
+  case "$CREDENTIALS" in
+    shared)
+      emit governance.declared_tier ACTIVE "Tier A; owner declares shared developer credentials" 0
+      emit governance.enforcement ACTIVE "Tier A; accident-proofing only" 0
+      return ;;
+    "")
+      emit governance.declared_tier UNKNOWN "agent credential posture undeclared" 0
+      emit governance.enforcement UNCHECKABLE "Tier B unverified: agent credential posture undeclared" 0
+      return ;;
+  esac
+  emit governance.declared_tier ACTIVE "Tier B requested; owner declares separate credentials" 0
+  local missing="" actor_id="" owner_login="" owner_id="" id gate_ruleset=""
+  if [ "$GH_HOST" != github.com ]; then
+    missing="; GitHub.com issuer and ruleset observations"
+  fi
+  if [ -z "$AGENT_LOGIN" ] || ! actor_id="$(tier_user_id "$AGENT_LOGIN" '(.role_name=="read" or .role_name=="triage" or .role_name=="write") and (.permission=="read" or .permission=="write")')"; then
+    missing="$missing; separate agent login and observed non-admin built-in repository role"
+  fi
+  if [ -n "$actor_id" ] && [ "$OWNER" = Organization ]; then
+    fetch outsiders "orgs/${REPO%%/*}/outside_collaborators?per_page=100" page
+  fi
+  if [ -z "$actor_id" ] || ! valid outsiders 'length>0 and length<=20 and all(.[];type=="array" and length<=100) and (.[-1]|length)<100' ||
+     ! jq -es --arg login "$AGENT_LOGIN" --argjson id "$actor_id" '
+       [.[][] | select(.id==$id or (.login|ascii_downcase)==($login|ascii_downcase))] |
+       length==1 and (.[0] | .id==$id and .type=="User" and (.login|ascii_downcase)==($login|ascii_downcase))' "$WORK/outsiders.json" >/dev/null; then
+    missing="$missing; positive outside-collaborator identity excluding organization ruleset administration"
+  fi
+  if [ -z "$TRUSTED_WORKFLOW" ] || [ "$RULES" != 1 ] || [ "$OWNER" != Organization ] ||
+     ! gate_ruleset="$(jq -er --arg id "${TRUSTED_WORKFLOW%@*}" --arg sha "${TRUSTED_WORKFLOW#*@}" --arg org "${REPO%%/*}" '
+       [.[]|select(.type=="workflows" and .ruleset_source_type=="Organization" and
+         (.ruleset_source|ascii_downcase)==($org|ascii_downcase) and
+         any(.parameters.workflows[]?; .repository_id==($id|tonumber) and
+             .path==".github/workflows/kit-gate.yml" and .sha==$sha and
+             (.ref==null or .ref==$sha))) | .ruleset_id] | select(length==1) | .[0]' "$WORK/rules.json")"; then
+    missing="$missing; effective required workflow at the owner-reviewed repository, path and immutable SHA"
+  elif ! tier_workflow_evaluation "$gate_ruleset"; then
+    missing="$missing; passing current-tip evaluation of the active pinned workflow rule since its last update"
+  fi
+  if [ "$TIER_REQUIRED_CHECKS" != 1 ]; then
+    missing="$missing; all requested checks required and bound to their observed issuers"
+  fi
+  if [ "$RULES" != 1 ] || [ "$(st runs)" != ok ] ||
+     ! jq -e 'any(.[]; .type=="required_status_checks" and .parameters.strict_required_status_checks_policy==true and
+         any(.parameters.required_status_checks[]; .context=="kit-gate" and .integration_id==15368))' "$WORK/rules.json" >/dev/null ||
+     ! jq -es '[.[].check_runs[]|select(.name=="kit-gate")|.app.id]|unique==[15368]' "$WORK/runs.json" >/dev/null; then
+    missing="$missing; strict required kit-gate check bound to its observed GitHub Actions issuer"
+  fi
+  if [ -z "$TIP_SHA" ] || [ "$(st runs)" != ok ] ||
+     ! jq -es --arg sha "$TIP_SHA" --arg requested "$CHECKS" '
+       [.[].check_runs[]] as $runs | all((($requested|split(","))+["kit-gate"]|unique)[]; . as $name |
+         [$runs[]|select(.name==$name)] | length==1 and
+         (.[0] | .head_sha==$sha and .status=="completed" and .conclusion=="success"))' "$WORK/runs.json" >/dev/null; then
+    missing="$missing; unique completed successful required checks for the exact default-branch tip"
+  fi
+  if [ "$RULES" != 1 ] || [ "$APPR" -lt 1 ] || [ "$COR" != true ] || [ "$DSM" != true ] || [ "$LPA" != true ]; then
+    missing="$missing; effective current independent code-owner review"
+  fi
+  if ! owner_login="$(tier_owner_login)" || ! owner_id="$(tier_user_id "$owner_login" '(.role_name=="write" or .role_name=="maintain" or .role_name=="admin") and (.permission=="write" or .permission=="admin")')" ||
+     [ -z "$actor_id" ] || [ "$owner_id" = "$actor_id" ]; then
+    missing="$missing; installed base controls and eligible independent CODEOWNER covering every control path"
+  fi
+  if [ "$RULES" != 1 ] || [ ! -s "$WORK/srcs" ]; then
+    missing="$missing; complete bypass evidence"
+  else
+    while IFS="$TAB" read -r id _; do
+      if [ "$(st "rs$id")" != ok ] ||
+         ! jq -e '.bypass_actors==[]' "$WORK/rs$id.json" >/dev/null; then
+        missing="$missing; no bypass on every effective ruleset"
+        break
+      fi
+    done < "$WORK/srcs"
+  fi
+  if [ -z "$missing" ]; then
+    fetch final_tip "repos/$REPO/commits/$BRANCH_URI"
+    valid final_tip "length==1 and .[0].sha==\"$TIP_SHA\"" || missing="; stable default-branch tip"
+  fi
+  if [ -n "$missing" ]; then
+    emit governance.enforcement UNCHECKABLE "Tier B unverified: ${missing#; }" 1
+  else
+    emit governance.enforcement ACTIVE "Tier B; declared separate agent, passing required-workflow rule and successful checks at $TIP_SHA" 0
+  fi
+}
+tier_report
 
 [ "$MISSING" -eq 0 ] || exit 3
 [ "$UNMET" -eq 0 ] || exit 1

@@ -40,10 +40,12 @@ FILE_DIGESTS = (
     '.github/distribution/payload/.github/PULL_REQUEST_TEMPLATE.md',
     '.github/distribution/payload/.github/codex-instructions.md',
     '.github/distribution/payload/.github/docs/agreements/retro-log.md',
+    '.github/distribution/payload/.github/scripts/check-kit-gate.py',
     '.github/distribution/payload/.github/scripts/check-task-ritual.sh',
     '.github/distribution/payload/.github/scripts/setup-project.sh',
     '.github/distribution/payload/.github/scripts/setup-ruleset.sh',
     '.github/distribution/payload/.github/scripts/tuning-status.sh',
+    '.github/distribution/payload/.github/workflows/kit-gate.yml',
     '.github/distribution/payload/README.md',
     '.github/scripts/feedback-lib.sh',
     '.github/scripts/governance-status.sh',
@@ -204,7 +206,7 @@ def load(root):
 
 
 def validate_embedded(root, digests):
-    """Check all six standalone occurrences without executing their source."""
+    """Check standalone pins without executing their source."""
     errors = []
     engine = digests[ENGINE]
     init = read_bytes(root, ".github/scripts/scaffold-init.sh").decode()
@@ -219,6 +221,8 @@ def validate_embedded(root, digests):
     for name, path in (
         ("METADATA_SHA256", ".github/distribution/adopter-ci/task-ritual.yml"),
         ("RITUAL_SHA256", PAYLOAD + ".github/scripts/check-task-ritual.sh"),
+        ("GATE_WORKFLOW_SHA256", PAYLOAD + ".github/workflows/kit-gate.yml"),
+        ("GATE_SENSOR_SHA256", PAYLOAD + ".github/scripts/check-kit-gate.py"),
     ):
         assignments = [node.value for node in tree.body if isinstance(node, ast.Assign)
                        and any(isinstance(target, ast.Name) and target.id == name for target in node.targets)]

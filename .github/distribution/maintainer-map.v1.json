@@ -1,7 +1,7 @@
 {
   "schema": "maintainer-map/v1",
   "source": ".github/distribution/payload.v1.tsv",
-  "source_sha256": "fd73889793fb0c0af8140b987bfe0ff6b298010be65be2c699524005dd36b756",
+  "source_sha256": "0a7bb3244e9aeae888a9e27af59f9d7f1a9ab89006444499aaa1fbbe4241d274",
   "files": [
     {
       "installed_path": ".agents/skills/context-collection/SKILL.md",
@@ -140,6 +140,10 @@
       "payload_path": ".github/distribution/payload/.github/instructions/docs.instructions.md"
     },
     {
+      "installed_path": ".github/scripts/check-kit-gate.py",
+      "payload_path": ".github/distribution/payload/.github/scripts/check-kit-gate.py"
+    },
+    {
       "installed_path": ".github/scripts/check-task-ritual.sh",
       "payload_path": ".github/distribution/payload/.github/scripts/check-task-ritual.sh"
     },
@@ -170,6 +174,10 @@
     {
       "installed_path": ".github/scripts/tuning-status.sh",
       "payload_path": ".github/distribution/payload/.github/scripts/tuning-status.sh"
+    },
+    {
+      "installed_path": ".github/workflows/kit-gate.yml",
+      "payload_path": ".github/distribution/payload/.github/workflows/kit-gate.yml"
     },
     {
       "installed_path": ".gitignore",

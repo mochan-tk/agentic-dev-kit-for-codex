@@ -95,6 +95,8 @@ class ReleaseLockTests(unittest.TestCase):
             (".github/scripts/scaffold-update.sh", engine, 1),
             (".github/distribution/adopter-ci/check-adopter-ci.py", metadata, 0),
             (".github/distribution/adopter-ci/check-adopter-ci.py", ritual, 0),
+            (".github/distribution/adopter-ci/check-adopter-ci.py", digests[self.helper.PAYLOAD + ".github/workflows/kit-gate.yml"], 0),
+            (".github/distribution/adopter-ci/check-adopter-ci.py", digests[self.helper.PAYLOAD + ".github/scripts/check-kit-gate.py"], 0),
         ):
             with self.subTest(path=path, occurrence=occurrence, value=value):
                 root = self.fixture()

@@ -3,7 +3,7 @@
 These optional companions run from a reviewed source checkout with Python
 3.11+, Bash, and an already authenticated `gh` CLI. Optional official checkpoint
 reads also require curl. They do not install anything, invoke a model, change
-the 47-file payload, or activate a workflow. Run the Bash entrypoints explicitly;
+the installed payload, or activate a workflow. Run the Bash entrypoints explicitly;
 do not source them. Select the exact repository and local target yourself.
 
 ```bash

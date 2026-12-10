@@ -61,7 +61,7 @@ fetch, stage, write GitHub records, change credentials or refresh authentication
 Active user authentication and repository access are observed separately;
 installation-token authentication may remain unverified even if the repository
 is readable. A default-branch instruction anchor is a P0 signal, not proof
-that all 47 files landed correctly; retain P0's exact adoption commit/tree review.
+that all manifest files landed correctly; retain P0's exact adoption commit/tree review.
 
 Classic/OAuth `project` includes `read:project`; `read:project` alone does not
 permit writes. Missing/unexposed scope headers do not establish a failure or

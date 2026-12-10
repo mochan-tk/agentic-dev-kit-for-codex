@@ -7,7 +7,7 @@ revision written in its block; worktree and connector checks remain at accepted
 revision `2213860cbb16bf80d80d1c388c31bc75ae12bb7e`. Moving the governance pin is
 a reviewed product change, not automatic tracking of main. No installer,
 dispatcher, automatic repair or kit
-clone is needed. These helpers remain outside the 47 installed files.
+clone is needed. These helpers remain outside the 49 installed files.
 
 Use Bash 3.2+ on macOS/Linux, trusted `curl`, `mktemp`, `rm`, `rmdir`, and either
 `sha256sum` or `shasum`. Governance additionally needs existing authenticated
@@ -22,6 +22,10 @@ target. Keep the target and claims unchanged during observation. This is not
 protection from a hostile same-user writer or atomic filesystem observation.
 
 ## Governance: observe GitHub settings
+
+The fixed command below delivers the established profile and ruleset sensor.
+For M3 credential-tier reporting use the updated helper in a reviewed kit
+checkout, as described in [the gate guide](adopter-ci.md#credential-tiers).
 
 Set actual repository, required check contexts, declared profile and posture:
 

@@ -1,4 +1,111 @@
-# Opt-in adopter PR checks
+# Adopter pull request checks
+
+## Default PR gate
+
+A fresh install contains `.github/workflows/kit-gate.yml` and
+`.github/scripts/check-kit-gate.py` as engine files. Neither an application
+workflow nor addon setup is required. The `kit-gate` job runs on opened,
+reopened, synchronized and edited PRs. Its `pull_request_target` launcher
+comes from the base repository's default branch. It explicitly checks out
+the event's base SHA, fetches missing history, and reads the proposed head
+as Git objects. It executes only base controls and uses read-only grants.
+It compares against the unique merge base and checks that the event still
+describes the current PR. The target base must itself be trusted.
+
+| Result code | What the base checker observes |
+|---|---|
+| `CONTRACT_LINKAGE` | The first operative local closing or reference link identifies a Task issue. The link must select the same Task as the optional ritual. The checker reads back the issue body and labels before success. |
+| `DIFF_OWNS` | Every changed path belongs to the linked Task's requester-owned `File ownership` section. A rename must match at both ends. |
+| `PROTECTED_PATHS` | Ordinary PRs cannot change the gate workflow, checker, Bash Task ritual it invokes, adopter lock, applicable CODEOWNERS, or a higher-precedence ownership file that would shadow it. |
+| `TEST_RETENTION` | Deletes of test paths and newly added skip markers fail. A rename to another test path retains the test and its content changes are scanned. Reviewers assess other edits, including weakened assertions. |
+| `LOCK_INTEGRITY` | When present, the proposed `.agentic/kit.lock.json` must parse as `kit-lock/v1`, and its engine and seed entries must match the proposed regular Git blobs at mode `100644`. An engine must also match its release SHA-256. A preserved seed can differ from its recorded source digest. Absence is visible and nonfailing in M3. Deleting an existing lock triggers the protected-path check. |
+
+Use one repository-relative path or glob per bullet under a single
+`## File ownership` or `### File ownership` heading. Enclose a path
+containing spaces in backticks. A literal path matches that whole path.
+Within a segment, `*` matches zero or more characters, `?` matches one,
+and character classes such as `[ab]`, `[a-z]` and `[!0-9]` match one.
+A whole `**` segment matches any number of segments, including zero.
+For example, `src/*.py` covers `src/app.py`, and `src/**/test_?.py`
+also covers nested files. Malformed or unreadable ownership cannot pass.
+For an agreement-wording rider the requester adds the path first. The
+existing agreement-owner approval still applies. The gate observes the issue text
+available during the run. It cannot identify who authorized an earlier edit to
+the Task or detect changes to its ownership after the run.
+
+A path is a test if it has a `tests` segment or its basename matches
+`test_*`, `*_test.*` or `*.test.*`. The scanner recognizes added
+`@unittest.skip`, `@unittest.skipIf`, `@unittest.skipUnless`,
+`pytest.mark.skip`, `pytest.mark.skipif`, `xit(`, `xdescribe(` and
+`.skip(` markers. The lexical check can also flag a marker in a comment.
+
+The trusted legacy ritual can establish a named dependency-bot, onboarding
+or initial-adoption disposition. These skip Task linkage and ownership only.
+A kit upgrade has its own disposition: the head belongs to this repository,
+its `kit/sha256-<64 lowercase hex>` ref matches the release in the proposed
+lock, the lock changes, and the diff is confined to kit-managed paths.
+The trusted base lock and this release's known payload names bound the
+paths a proposal can introduce. A future release introducing an unfamiliar
+name needs a reviewed base update. Fork, mixed and nonmatching proposals
+follow ordinary Task checks. A recognized kit proposal skips the Task
+checks and retention. It must pass lock integrity and protected-path review
+policy checks. The checker reads the base's effective CODEOWNERS, checks
+coverage of the controls and the applicable PR review rules, and reports
+missing evidence. Eligible independent approval is a merge-time ruleset
+requirement. This job observes neither approval nor bypass eligibility. A matching
+ref or lock supplies no publisher signature.
+
+## Activation and migration
+
+Review the initial install through the repository's existing process. The
+new gate cannot authorize its introducing PR. Once its launcher is on the
+default branch and its controls are on the target base, inspect a normal
+PR and the exact check source. Actions and event policies must allow the
+workflow to run. The owner decides whether to require a trusted workflow
+or status check, require code-owner review, and restrict bypasses.
+Installation changes files only. [GitHub event policies](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+and [ruleset requirements](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+describe the platform controls.
+
+An adopter requiring the pre-M3 metadata addon must arrange an
+owner-reviewed transition before landing the default gate. Its old base
+intentionally rejects the third workflow and changes to its guarded bytes.
+Record the current required check, its replacement, control-file preimages,
+and the independent review that will cover the transition. Review the
+exact version-matched addon and default gate together, stage activation
+under the owner's ruleset process, then verify both producers on a new PR.
+Setup never overwrites differing addon preimages. The payload updater
+cannot roll back the separate addon files. Upgrades that change a pinned
+helper may require another addon transition when that version becomes base.
+
+## Credential tiers
+
+Run the reviewed checkout's `.github/scripts/governance-status.sh` with the
+repository, required contexts and existing profile/posture arguments. Add
+`--agent-credentials shared` for a shared developer identity. The report
+separates declared credential posture from observed enforcement. Shared
+credentials yield Tier A, which catches mistakes.
+
+For separate credentials also pass `--agent-login LOGIN` and
+`--trusted-workflow REPOSITORY_ID@COMMIT_SHA`. The pin identifies the
+owner-reviewed independent workflow at `.github/workflows/kit-gate.yml`
+that requires the base controls. The observer checks the effective
+organization workflow rule against that pin, strict required checks and
+their issuers, current independent owner-review requirements and bypasses.
+It requires a passing evaluation of that pinned workflow rule since the last
+ruleset update, plus a completed successful run of each named check at the
+exact default-branch tip. The agent must be an observed outside collaborator
+with a standard non-administrative repository role. Its positive case requires
+a regular base `.github/CODEOWNERS` with a single `* @individual` ownership
+rule and a distinct owner account with write access. Teams, more complex
+ownership policies or unreadable evidence yield **Tier B unverified** with
+the missing facts. The owner supplies the credential-custody declaration
+and reviews what the pinned workflow executes. A skipped or cancelled gate,
+a run recorded only on a PR head, or inaccessible rule-suite history leaves
+enforcement unverified. The report describes the sampled ref and rules. Task
+edit authorship and subsequent PR or issue edits need separate review.
+
+## Optional Task metadata addon
 
 This separate source-checkout companion connects the installed Task ritual to
 adopter pull requests. It also observes verification freshness after a base
@@ -8,7 +115,7 @@ form. It does not install application tests or change GitHub settings.
 ## Preview and installation
 
 Use a reviewed kit checkout, Python 3.11+, Bash, Git, jq, gh and base64 on
-macOS or Linux. Install the kit's accepted 47-file payload first. The existing
+macOS or Linux. Install the kit payload first. The existing
 `.github/scripts/check-task-ritual.sh` must match the supported version; tuned
 or unknown helper bytes refuse. Work alone in the adopter checkout during
 setup. Use a physical directory path without symlink ancestors.
@@ -50,7 +157,7 @@ transaction or protection against a malicious concurrent writer.
 ## Supported application workflow
 
 Version 1 supports exactly one existing application workflow, plus this addon
-after installation. Extra workflows refuse because this bounded parser cannot
+after installation. With the M3 payload, the exact reviewed Kit gate is also accepted. Extra workflows refuse because this bounded parser cannot
 establish their producer and cancellation interactions. Move neither your
 existing CI nor its jobs merely to make setup pass; review an explicit future
 adaptation if your project requires a broader form.
@@ -130,6 +237,7 @@ reopened and edited actions. It has a separate cancellation domain, one
 and exactly contents/issues/pull-requests/checks/actions read grants. It checks
 out the event's base SHA and runs the base's sensor and installed ritual.
 PR-controlled strings only enter data/environment fields, not shell commands.
+For a canonical same-repository kit proposal, the addon invokes the pinned base gate's classifier. It may fetch Git objects into the disposable checkout and has a 600-second outer bound. A verified upgrade skips the Task ritual while retaining retarget and drift checks. A changed gate wrapper must retain the base producer and cancellation structure. The default gate separately checks the lock and code-owner requirements.
 No application code executes in the metadata job and it never emits application
 check names, including skipped placeholders.
 
@@ -174,7 +282,7 @@ means stale/refused evidence; exit 2 means uncheckable input or observation.
 Local `drift --root /path/to/adopter` reads files only and does not check GitHub.
 
 Only GitHub.com and its Actions App issuer are supported. API reads explicitly
-use GET and version `2022-11-28`. Each command has a 30-second bound and combined
+use GET and version `2022-11-28`. Existing metadata API and ritual commands have a 30-second bound and combined
 2 MiB output bound. The command launches in its own POSIX session; on return,
 including refusal or decode failure, the sensor kills that owned process group
 even when the direct child has exited. Deliberately detached groups are outside
@@ -195,7 +303,7 @@ base checkout and hashes do not make them an immutable security boundary.
 
 ## Separate update and removal boundary
 
-This addon is outside the legacy 47-file installer, updater and rollback
+This addon is outside the payload installer, updater and rollback
 inventory. Those operations neither install nor recover its three files.
 The boundary repair updates the sensor's supported ritual digest and command
 cleanup. Existing installed addon controls require their own owner-reviewed
@@ -210,6 +318,6 @@ An installed ritual upgrade can likewise require such an addon transition.
 
 Conformance executes the actual setup/sensor and installed ritual with real
 local tools and synthetic GitHub. Product CI validates this addon separately
-and preserves all 47 payload files. This is not live-adopter Actions rollout,
+and preserves the payload files. This is not live-adopter Actions rollout,
 native Windows qualification, Codex worker E2E, runtime parity or release
 acceptance. See [provenance](../provenance.md) for exact source attribution.

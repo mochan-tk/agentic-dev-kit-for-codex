@@ -443,6 +443,10 @@ METADATA_SHA256 = "af89c249a185a57c453c6de0d2822d2899c8389035d457ddeb85c5abce773
 CONFIG = ".github/adopter-ci.json"
 META = ".github/workflows/task-ritual.yml"
 SELF = ".github/scripts/check-adopter-ci.py"
+GATE_WORKFLOW = ".github/workflows/kit-gate.yml"
+GATE_SENSOR = ".github/scripts/check-kit-gate.py"
+GATE_WORKFLOW_SHA256 = "35ab643067a48a264d125307e42c5a3956a4b925019f469dbbfc406ff2299b70"
+GATE_SENSOR_SHA256 = "64d3c0255b5a616eeb173b54c8c2f3d40bbd29195a1ec32f310c21b4fc2813a2"
 RITUAL = ".github/scripts/check-task-ritual.sh"
 RITUAL_SHA256 = "99798f3eea2371d64e8f81744f10fb9b6cf54c404a1fa407a7e92fc0df80c792"
 CONTROLS = ["metadata-workflow", "sensor", "installed-ritual", "code-events",
@@ -454,7 +458,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def bounded_command(args, *, cwd=None, env=None):
+def bounded_command(args, *, cwd=None, env=None, timeout=30):
     """Bound output/time and clean the launched command's POSIX process group."""
     process = subprocess.Popen(args, cwd=cwd, env=env, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, start_new_session=True)
@@ -464,7 +468,7 @@ def bounded_command(args, *, cwd=None, env=None):
         outputs = {process.stdout: bytearray(), process.stderr: bytearray()}
         for stream in outputs:
             streams.register(stream, selectors.EVENT_READ)
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + timeout
         size = 0
         while streams.get_map():
             need(time.monotonic() < deadline, "command timed out")
@@ -653,12 +657,13 @@ def workflow_subset(data):
     return result
 
 
-def code_contract(data, checks):
+def code_contract(data, checks, *, gate=False):
     workflow = workflow_subset(data)
     need(set(workflow) == {"name", "on", "permissions", "concurrency", "jobs"},
          "unsupported application workflow top-level keys")
     need(isinstance(workflow["name"], str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]{0,99}", workflow["name"])
-         and workflow["name"] != "Adopter Task metadata", "unsupported or duplicate workflow name")
+         and workflow["name"] != "Adopter Task metadata"
+         and not (gate and workflow["name"] == "Kit gate"), "unsupported or duplicate workflow name")
     need(workflow["on"] == {"pull_request": {"types": ["opened", "synchronize", "reopened"]}},
          "application events require explicit opened/synchronize/reopened only")
     need(workflow["permissions"] == {"contents": "read"}, "application grants must be contents read")
@@ -668,13 +673,15 @@ def code_contract(data, checks):
     group = concurrency["group"]
     need(isinstance(group, str) and re.fullmatch(
          r"[A-Za-z][A-Za-z0-9_-]{0,63}-\$\{\{ github\.event\.pull_request\.number \}\}", group)
-         and not group.lower().startswith("adopter-metadata-"),
+         and not group.lower().startswith("adopter-metadata-")
+         and not (gate and group.lower() == "kit-gate-${{ github.event.pull_request.number }}"),
          "application cancellation domain is not isolated")
     jobs = obj(workflow["jobs"], "application jobs")
     need(1 <= len(jobs) <= 16 and set(checks) <= set(jobs), "application check producer mismatch")
     for name, job in jobs.items():
         need(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]{0,63}", name)
-             and name != "task-ritual" and isinstance(job, dict), "unsupported application job")
+             and name != "task-ritual" and not (gate and name == "kit-gate")
+             and isinstance(job, dict), "unsupported application job")
         need(set(job) in ({"runs-on", "steps"}, {"name", "runs-on", "steps"})
              and job.get("name", name) == name
              and job["runs-on"] in ("ubuntu-latest", "macos-latest", "windows-latest"),
@@ -725,7 +732,7 @@ def configuration(data):
          "unsupported or incomplete addon control inventory")
     relative(config["code_workflow"])
     need(re.fullmatch(r"\.github/workflows/[A-Za-z0-9_-]+\.ya?ml", config["code_workflow"])
-         and config["code_workflow"] != META, "unsupported application workflow path")
+         and config["code_workflow"] not in (META, GATE_WORKFLOW), "unsupported application workflow path")
     checks = config["checks"]
     need(isinstance(checks, list) and 1 <= len(checks) <= 16
          and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]{0,63}", x)
@@ -750,17 +757,30 @@ def workflow_paths(root):
     return sorted(str(p.relative_to(root)) for p in entries)
 
 
+def gate_controls(root):
+    """Only the complete reviewed pair extends the legacy workflow inventory."""
+    present = {path: read_file(root, path) for path in (GATE_WORKFLOW, GATE_SENSOR)
+               if safe_path(root, path).exists()}
+    if present:
+        need(set(present) == {GATE_WORKFLOW, GATE_SENSOR}, "incomplete installed kit gate")
+        need(digest(present[GATE_WORKFLOW]) == GATE_WORKFLOW_SHA256
+             and digest(present[GATE_SENSOR]) == GATE_SENSOR_SHA256, "unsupported installed kit gate")
+    return present
+
+
 def local_drift(root):
     config_data = read_file(root, CONFIG)
     config = configuration(config_data)
-    expected = sorted([META, config["code_workflow"]])
+    gate = gate_controls(root)
+    expected = sorted([META, config["code_workflow"]] + ([GATE_WORKFLOW] if gate else []))
     need(workflow_paths(root) == expected, "unsupported or duplicate workflow producer")
     snapshot = {path: read_file(root, path) for path in
                 (CONFIG, META, SELF, RITUAL, config["code_workflow"])}
+    snapshot.update(gate)
     need(snapshot[CONFIG] == config_data, "configuration changed during read")
     for path, key in ((META, "metadata_sha256"), (SELF, "sensor_sha256"), (RITUAL, "ritual_sha256")):
         need(digest(snapshot[path]) == config[key], "required control bytes drifted: " + path)
-    code_contract(snapshot[config["code_workflow"]], config["checks"])
+    code_contract(snapshot[config["code_workflow"]], config["checks"], gate=bool(gate))
     return config, snapshot
 
 
@@ -817,20 +837,60 @@ def head_blobs(paths):
                 parent = parent + ("/" if parent else "") + name
                 if parent not in cache:
                     cache[parent] = tree_entries(row["sha"])
-    need(sorted(cache[".github/workflows"]) == sorted(Path(p).name for p in paths
+    need(sorted(cache[".github/workflows"]) == sorted(Path(p).name for p in blobs
          if p.startswith(".github/workflows/")), "unsupported head workflow producer")
+    if GATE_SENSOR not in paths:
+        need(Path(GATE_SENSOR).name not in cache[".github/scripts"],
+             "kit gate introduction requires an owner-reviewed transition")
     return blobs
 
 
-def remote_drift(config, snapshot):
+def gate_producer(data):
+    # Reuse the bounded parser for a kit proposal's outer producer. The released
+    # template permits a version comment on a full checkout pin. Leave the
+    # application workflow grammar and its byte handling unchanged.
+    data = re.sub(rb"(?m)^( +(?:- )?uses: actions/checkout@[0-9a-f]{40}) # v[0-9.]+$",
+                  rb"\1", data)
+    workflow = workflow_subset(data)
+    jobs = obj(workflow.get("jobs"), "gate jobs")
+    need(set(jobs) == {"kit-gate"}, "unsupported proposed kit gate producer")
+    job = obj(jobs["kit-gate"], "kit gate job")
+    need(array(job.pop("steps", None), "kit gate steps"), "missing kit gate steps")
+    # Preserve the base trigger, grants, workflow and job names, and both levels
+    # of concurrency. A proposed step body remains unexecuted, owner-reviewed data.
+    return workflow
+
+
+def remote_drift(config, snapshot, kit_upgrade):
     blobs = head_blobs(snapshot)
     observed = {}
-    for path in snapshot:
-        observed[path] = remote_file(path, HEAD, blobs[path])
-        if path != config["code_workflow"]:
+    for path, blob in blobs.items():
+        observed[path] = remote_file(path, HEAD, blob)
+        if kit_upgrade and path == GATE_WORKFLOW and observed[path] != snapshot[path]:
+            need(gate_producer(observed[path]) == gate_producer(snapshot[path]),
+                 "proposed kit gate producer boundary changed")
+        elif kit_upgrade and path in (RITUAL, GATE_SENSOR):
+            # Read the proposed file as data. Only the base checker can classify a kit PR.
+            continue
+        elif path != config["code_workflow"]:
             need(observed[path] == snapshot[path], "head guarded addon control changed: " + path)
-    code_contract(observed[config["code_workflow"]], config["checks"])
+    code_contract(observed[config["code_workflow"]], config["checks"], gate=GATE_WORKFLOW in observed)
     return observed
+
+
+def task_exempt_upgrade(root, snapshot, pull):
+    if GATE_SENSOR not in snapshot or repository(pull["head"]["repo"]) != repository(pull["base"]["repo"]):
+        return False
+    ref = text(pull["head"].get("ref"), "head ref")
+    if not re.fullmatch(r"kit/sha256-[0-9a-f]{64}", ref):
+        return False
+    # The name only selects the classifier. Its exact base code binds repository,
+    # head, proposed lock and path changes before returning this disposition.
+    result = bounded_command([sys.executable, "-I", str(root / GATE_SENSOR),
+                              "classify", "--root", str(root), "--fetch"], cwd=root, timeout=600)
+    need(result.returncode == 0 and result.stdout.strip() in ("KIT_UPGRADE", "ORDINARY"),
+         "kit proposal classification unavailable")
+    return result.stdout.strip() == "KIT_UPGRADE"
 
 
 def check(root):
@@ -847,18 +907,24 @@ def check(root):
     need(os.environ.get("GH_HOST", "github.com") == "github.com"
          and os.environ.get("GITHUB_API_URL", "https://api.github.com") == "https://api.github.com",
          "unsupported GitHub host")
-    identity = pr_identity(get(f"{PREFIX}/pulls/{PR}")[0])
+    pull = obj(get(f"{PREFIX}/pulls/{PR}")[0], "PR")
+    identity = pr_identity(pull)
     need(identity[0] == int(PR) and identity[1] == HEAD, "current PR/head mismatch")
     trigger(identity)
-    observed = remote_drift(config, snapshot)
-    result = bounded_command(["bash", str(root / RITUAL), PR], cwd=root,
-                             env=dict(os.environ, GH_REPO=REPO))
-    need(result.returncode == 0, "installed Task ritual refused; inspect its bounded read-only result", 1)
+    kit_upgrade = task_exempt_upgrade(root, snapshot, pull)
+    observed = remote_drift(config, snapshot, kit_upgrade)
+    if not kit_upgrade:
+        result = bounded_command(["bash", str(root / RITUAL), PR], cwd=root,
+                                 env=dict(os.environ, GH_REPO=REPO))
+        need(result.returncode == 0, "installed Task ritual refused; inspect its bounded read-only result", 1)
     message = freshness()
-    stable(pr_identity(get(f"{PREFIX}/pulls/{PR}")[0]) == identity)
-    stable(remote_drift(config, snapshot) == observed)
+    current_pull = obj(get(f"{PREFIX}/pulls/{PR}")[0], "PR")
+    stable(pr_identity(current_pull) == identity
+           and (not kit_upgrade or current_pull["head"].get("ref") == pull["head"]["ref"]))
+    stable(remote_drift(config, snapshot, kit_upgrade) == observed)
     stable(local_drift(root) == (config, snapshot))
-    return "CONTROLS_ACTIVE; TASK_RITUAL_PASS; " + message
+    ritual = "TASK_EXEMPT_KIT_UPGRADE" if kit_upgrade else "TASK_RITUAL_PASS"
+    return "CONTROLS_ACTIVE; " + ritual + "; " + message
 
 
 def main():

@@ -62,6 +62,7 @@ CONNECTOR_FIXTURE_ADAPTATION = {
     "scope": "copy-required-update-and-workflow-inputs-and-assert-complete-fixture"
 }
 TEST_MODULES = (
+    "test_kit_gate.py",
     "test_release_lock.py",
     "test_prerequisites.py",
     "test_spec_handoff.py",
@@ -242,6 +243,7 @@ ADOPTER_TARGETS = tuple(sorted((
 COMPANION_GUIDE = "docs/distribution/companion-checks.md"
 COMPANION_REVISION = "2213860cbb16bf80d80d1c388c31bc75ae12bb7e"
 GOVERNANCE_COMPANION_REVISION = "d0d0061b6cae9c67f08e9c903e2e085ff787277c"
+PUBLISHED_GOVERNANCE = "tests/fixtures/published-governance-status.sh"
 # Bind only the three executable guide blocks. Prose may evolve without
 # changing execution; intentional command changes need review and regressions.
 COMPANION_BLOCKS = {
@@ -594,12 +596,14 @@ def validate_companion_access(root):
                 raise ValueError("unbound helper")
             data = read_bytes(root, path)
             expected = WORKFLOW_EXPORT_DIGESTS[path] if name == "companion-governance" else rows[0]["sha256"]
+            # The published revision still serves its reviewed pre-M3 bytes.
+            published = digest(read_bytes(root, PUBLISHED_GOVERNANCE)) if name == "companion-governance" else expected
             revision = GOVERNANCE_COMPANION_REVISION if name == "companion-governance" else COMPANION_REVISION
             if (digest(data) != expected
                     or digest(block.encode()) != command_digest
                     or not re.fullmatch(r"[0-9a-f]{40}", revision)
                     or "  revision=" + revision + "\n" not in block
-                    or "  expected=" + expected + "\n" not in block
+                    or "  expected=" + published + "\n" not in block
                     or 'https://raw.githubusercontent.com/mochan-tk/agentic-dev-kit-for-codex/$revision/' + path + '"' not in block):
                 errors.append("fixed companion command or helper binding changed: " + name)
         if "docs/distribution/companion-checks.md" not in read_bytes(root, "README.md").decode():
@@ -621,7 +625,7 @@ def validate_adopter_ci(root):
                 or record["source_repository"] != "mochan-tk/agentic-dev-kit-for-copilot"
                 or record["source_commit"] != "446071c76f14f5fbda37a0eef1b6eafa0a3ab897"
                 or record["source_files"] != ADOPTER_SOURCE_FILES
-                or record["scope"] != "separate-opt-in-addon-preserving-all-47-payload-files"
+                or record["scope"] != "optional-task-metadata-and-retarget-checks-with-default-kit-gate"
                 or record["evidence"] != "actual-local-tools-synthetic-GitHub-not-live-adopter-rollout"
                 or [row["path"] for row in record["target_files"]] != list(ADOPTER_TARGETS)):
             raise ValueError("addon source/scope binding")
