@@ -265,7 +265,7 @@ The installed onboarding Skill contains the complete consent/reconcile paths.
 ## Exact payload and preservation
 
 `payload.v1.tsv` defines the payload paths, preservation classes and SHA-256
-values. The current contents have 47 files; that count is not a format or runtime
+values. The current contents have 49 files; that count is not a format or runtime
 limit. `source-parity.v1.json` records frozen source paths/blobs, adaptations,
 `added_payload_files`, `removed_payload_files`, and `payload_layout_sha256`.
 The runtime compares TO's manifest layout with that same source's layout seal
@@ -609,7 +609,7 @@ module in the existing full conformance discovery; the CI workflow is unchanged.
 
 ## Optional local installer failure report
 
-Use the standalone, explicitly invoked companion **outside the 47-file
+Use the standalone, explicitly invoked companion **outside the 49-file
 installed payload**. The [feedback guide](feedback.md) provides a pinned,
 two-file no-clone command and a public manual form. Installer failures only
 print fixed guide/form links: no automatic collection, reporting download,
@@ -699,7 +699,7 @@ An explicit existing target is mandatory; there is no current-directory or
 kit-root fallback. This Bash 3.2+ command uses standard find/head/tr/grep/sed/awk
 only. It never calls Git, GitHub, authentication, a model or a network service,
 changes files, applies fixes, writes an activation registry or modifies CI.
-Running this checker never changes the 47 installed payload files;
+Running this checker never changes the 49 installed payload files;
 their README truthfully says this validator is not installed automatically.
 The separate source-only companion provides the optional explicit invocation.
 
@@ -738,7 +738,7 @@ these checks are not an atomic snapshot or hostile same-user race isolation.
 ## Governance, worktree and retro procedures
 
 Two standalone companions run from the reviewed kit checkout. They are not
-copied into the adopter's 47-file payload and are not automatically CI gates.
+copied into the adopter's 49-file payload and are not automatically CI gates.
 The [fixed-revision no-clone commands](companion-checks.md) provide explicitly
 pinned helper versions without a checkout; they add no setup or repair operation.
 Use the target's actual contexts; no Copilot or donor CI names are defaults:

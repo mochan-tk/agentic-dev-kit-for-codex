@@ -220,13 +220,13 @@ runs canonical label setup and drafts phase Epic Issues for review when you
 supply a goal or material. These writes are distinct from optional Ruleset
 setup: explicitly choose Enable now, Create disabled, or Skip. Writes require
 a reviewed profile and separate consent; Skip performs no Ruleset operation.
-The installer itself creates neither CI workflows nor branch protection. See the [onboarding Skill](.github/distribution/payload/.agents/skills/project-onboarding/SKILL.md).
+Installation includes a [read-only PR gate](docs/distribution/adopter-ci.md#default-pr-gate). The owner activates required checks and branch protection. See the [onboarding Skill](.github/distribution/payload/.agents/skills/project-onboarding/SKILL.md).
 
 To connect Task records to PR checks, a separate [opt-in adopter CI companion](docs/distribution/adopter-ci.md)
 previews three addon files for explicitly named application checks. It requires
 a supported existing workflow, preserves application CI and the Git index,
 and adds no required-check settings. Accept its installation before separately
-considering check activation; it is outside the legacy 47-file update path.
+considering check activation; the three addon files are managed separately from payload updates.
 
 ### 4. Complete one small Task
 

@@ -74,3 +74,10 @@ the lock. The focused regression performs this drill on a one-byte scratch
 change; aside from that deliberate engine edit, only those embedded pins,
 canonical records and the generated lock may change. No source checker edit is
 needed. Regeneration establishes consistency, not permission to change behavior.
+
+M3 adds the default gate workflow and checker to the embedded pins in the
+optional standalone addon. Source validation compares both pins to the
+generated lock and the installed engine inventory. The fixed governance
+download command still carries the digest of its published historical
+helper. The product checker validates that separate digest against the
+retained release fixture until the next reviewed publication.

@@ -256,11 +256,13 @@ set -eu
     def test_current_binary_reads_retained_historical_operation_without_migration(self):
         ritual = ".github/scripts/check-task-ritual.sh"
         accepted = self.base / "historical source"
+        from test_installer_sets import retain_initial_layout
         shutil.copytree(ROOT / PAYLOAD, accepted / PAYLOAD)
+        shutil.copyfile(ROOT / INVENTORY, accepted / INVENTORY)
+        retain_initial_layout(accepted)
         (accepted / ENGINE).parent.mkdir(parents=True)
         (accepted / ENGINE).write_bytes(self.boundary_bytes(ENGINE))
         (accepted / PAYLOAD / ritual).write_bytes(self.boundary_bytes(PAYLOAD + "/" + ritual))
-        shutil.copyfile(ROOT / INVENTORY, accepted / INVENTORY)
         self.reseal(accepted)
         prior = self.base / "prior source"
         shutil.copytree(accepted, prior)
@@ -305,7 +307,7 @@ set -eu
             self.assertEqual((self.source / PAYLOAD / name).read_bytes(), (self.target / name).read_bytes())
         for role in ("old", "new"):
             self.assertTrue((self.recovery / role / ENGINE).is_file())
-            self.assertEqual(47, len([p for p in (self.recovery / role / PAYLOAD).rglob("*") if p.is_file()]))
+            self.assertEqual(49, len([p for p in (self.recovery / role / PAYLOAD).rglob("*") if p.is_file()]))
         self.assertTrue((self.recovery / "transaction/meta.tsv").is_file())
         before_rollback = self.snapshot()
         self.success(self.rollback("--dry-run"))

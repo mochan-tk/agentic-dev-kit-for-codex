@@ -76,7 +76,9 @@ if mode in ("failed","partial"):
  out.write_text("#!/bin/bash\nprintf 'unverified-code-executed' >> \"$COMPANION_LAUNCHES\"\n")
  sys.exit(22 if mode=="failed" else 0)
 if mode=="empty": out.write_bytes(b""); sys.exit(0)
-out.write_bytes((Path(os.environ["COMPANION_ROOT"])/".github/scripts"/url[len(prefix):]).read_bytes())
+root=Path(os.environ["COMPANION_ROOT"])
+source=root/"tests/fixtures/published-governance-status.sh" if helper=="governance-status.sh" else root/".github/scripts"/helper
+out.write_bytes(source.read_bytes())
 if mode=="corrupt":
  with out.open("ab") as f: f.write(b"\n# substituted content\n")
 if mode=="extra": (out.parent/"unexpected-owned-entry").write_text("retain on cleanup failure\n")

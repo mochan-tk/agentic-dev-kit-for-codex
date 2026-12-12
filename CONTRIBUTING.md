@@ -87,7 +87,7 @@ overlap either source. `SCAFFOLD_SOURCE_DIR` selects the new source and
 source for a no-op fixture. Both inventories define their own paths/classes and
 require single-link regular mode-0644 payload files with valid digests. FROM's
 layout has no independent release constraint; TO is self-sealed by its own
-parity record. The current inventory has 47 files, not a fixed runtime bound.
+parity record. The current inventory has 49 files, not a fixed runtime bound.
 Product/provenance checks are CI-only; runtime consistency does not authenticate
 code. Run only a reviewed entry supporting these options. Any deletion plan
 refuses before target writes or transaction creation in v1.
@@ -117,7 +117,7 @@ installer delta-history tests remain in the predecessor; one bootstrap
 old-PR-delta assertion is replaced by the approved export integrity check.
 The four ordinary-umask and unsafe-mode regressions also run here.
 
-Keep every manifest payload entry and its preservation class explicit; 47 is
+Keep every manifest payload entry and its preservation class explicit; 49 is
 the current count, not an invariant. A future
 intentional product change must update the inventory, relevant parity and
 export records, checker bindings, documentation and behavior tests together.

@@ -513,7 +513,7 @@ class CLITests(unittest.TestCase):
             helper.change_payload(new, {**old_added, **added}, permute=lambda rows: rows[17:] + rows[:17])
         else:
             helper.change_payload(new, {'zz-fixture/nested/engine.txt': 'engine'})
-        self.assertEqual((49, 51) if permutation else (47, 48), (len(helper.rows_at(old)), len(helper.rows_at(new))))
+        self.assertEqual((51, 53) if permutation else (49, 50), (len(helper.rows_at(old)), len(helper.rows_at(new))))
         # Separate real v1 adopter/control. CLI adopter starts with the same v1 bytes.
         control = self.base / 'v1-control'
         control.mkdir()
@@ -556,10 +556,10 @@ class CLITests(unittest.TestCase):
         self.git('merge', '--ff-only', result['proposal_ref'])
         self.cli('verify')
 
-    def test_added_file_47_to_48_matches_v1(self):
+    def test_added_file_matches_v1(self):
         self.equivalence(False)
 
-    def test_head_middle_49_to_51_matches_v1(self):
+    def test_head_middle_additions_match_v1(self):
         self.equivalence(True)
 
 

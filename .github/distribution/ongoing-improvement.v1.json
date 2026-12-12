@@ -48,27 +48,27 @@
     {
       "path": "README.md",
       "mode": "100644",
-      "sha256": "50c7e568ff740b7336ff1049aa0ff00f2e80d018bfcf1abb011f2006214bf995"
+      "sha256": "772536d99a37ddfd581273412b2e55cf7f4f6485791a21ed0a9d2405a0012796"
     },
     {
       "path": "docs/distribution/ongoing-improvement.md",
       "mode": "100644",
-      "sha256": "c509a2f4b7f25e81b48f25aa12f009ee8ac7d70fc81d935daa14071ad9b0eab7"
+      "sha256": "bc249d9f1677a112e75f826e62b29c2e760eb967be165914af73f2337ddc13cf"
     },
     {
       "path": "docs/known-limitations.md",
       "mode": "100644",
-      "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
+      "sha256": "6df683c5df5e5d60b041373ae59ac6b0ea9a25d32ed73c215f10e3579bb24a1b"
     },
     {
       "path": "docs/product-scope.md",
       "mode": "100644",
-      "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
+      "sha256": "34bc96bf9d62e12dab20394102bf1317050587a95dffdeec4a5b4dd75c8c7c0a"
     },
     {
       "path": "docs/provenance.md",
       "mode": "100644",
-      "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
+      "sha256": "384df4a1fbec8a5c6989b315dc0d12ed8d18e8018fd785cee57fc3193e38884c"
     },
     {
       "path": "tests/conformance/test_ongoing_improvement.py",

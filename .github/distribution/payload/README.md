@@ -101,8 +101,10 @@ Epic -> Task -> Worker remains the delegation intent when the actual surface
 supports it. No API or child isolation is assumed; explicit owner-created
 tasks and durable manual kickoffs remain usable fallback.
 
-The installed `check-task-ritual.sh` is an explicit sensor, not an enabled
-CI wall. Installing files does not create workflows, rulesets or reviewers.
+The installed Kit gate checks pull requests using the target base revision.
+The repository owner configures required checks, code-owner coverage and
+review rules. The full Task ritual and retarget checks are available through
+the optional adopter CI addon.
 
 ## The sufficiency test
 

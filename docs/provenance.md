@@ -341,3 +341,22 @@ R3 was not executed: this environment has no Windows/Git Bash host. Linux and
 synthetic PowerShell evidence do not substitute for that check. Verification
 results belong to the local commit record; no push, PR, merge, live adoption or
 owner acceptance is implied.
+
+## M3 default PR gate
+
+Based on `8673c04`, this adaptation adds two mode-100644 engine paths to
+the published inventory: the Kit gate workflow and its Python checker.
+The manifest has 49 files, including 34 engines. The existing README seed
+documents gate activation. The separate metadata addon admits the reviewed
+gate and shares its kit-upgrade classification. The governance companion
+adds credential-tier observations. The initial 47-file export and all
+prior accepted-old fixtures retain their original identity.
+
+The no-clone governance command remains pinned to its published revision.
+The product checker compares the command's embedded digest with the retained
+published helper in `tests/fixtures/published-governance-status.sh`. It
+separately checks the current helper against release records. The fixed
+command gains M3 tier output only after an owner publishes and repins a
+reachable revision. The [gate guide](distribution/adopter-ci.md) describes
+the adopter-side rules and the [release-lock guide](distribution/release-lock.md)
+describes publisher resealing.

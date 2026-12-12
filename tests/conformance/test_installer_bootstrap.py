@@ -253,7 +253,7 @@ fi
     def test_readme_pipeline_exact_payload_stage_repeat_and_dry_run(self):
         result = self.run_entry()
         self.assert_success(result)
-        self.assertIn("47 newly installed files staged", result.stdout)
+        self.assertIn("49 newly installed files staged", result.stdout)
         self.assertIn("Selected source-commit=" + self.pin, result.stdout)
         rows = [r.split("\t") for r in (ROOT / INVENTORY).read_text().splitlines() if r and not r.startswith("#")]
         self.assertEqual([r[0] for r in rows], self.git("diff", "--cached", "--name-only").splitlines())
@@ -378,7 +378,7 @@ fi
         self.git("config", "url.file:///unreachable/.insteadOf", str(self.source))
         result = self.run_entry()
         self.assert_success(result)
-        self.assertIn("44 newly installed files staged", result.stdout)
+        self.assertIn("46 newly installed files staged", result.stdout)
         self.assertFalse(sentinel.exists())
         actual = subprocess.check_output([GIT, "-c", "core.fsmonitor=false", "-C", str(self.target), "ls-files", "--stage", "notes", "README.md", ".gitattributes"])
         self.assertEqual(prior, actual)
@@ -402,7 +402,7 @@ fi
         self.assertIn("staging failed", result.stderr)
         self.assertTrue((self.target / "AGENTS.md").is_file())
         self.assertEqual("", self.git("ls-files"))
-        self.assertEqual(47, len([p for p in self.target.rglob("*") if p.is_file() and ".git" not in p.relative_to(self.target).parts]))
+        self.assertEqual(49, len([p for p in self.target.rglob("*") if p.is_file() and ".git" not in p.relative_to(self.target).parts]))
 
     def test_target_symlink_collision_and_git_context(self):
         (self.target / ".agents").symlink_to(self.base / "outside")
@@ -435,12 +435,18 @@ fi
     def test_owned_scratch_alias_old_failure_new_install_cleanup_and_refusals(self):
         old = product_checker().history_bytes(ROOT,
             commit="ab7789274aae99cb4fd8f781672bcb89c71d80ec", path=ENTRY)
-        current = (ROOT / ENTRY).read_bytes()
         baseline = json.loads((ROOT / "tests/fixtures/boundary-repair-baseline.json").read_bytes())
         old_engine = base64.b64decode(next(row["base64"] for row in baseline["files"] if row["path"] == ENGINE), validate=True)
-        current_engine = (ROOT / ENGINE).read_bytes()
         old_entry = self.base / "previous bootstrap.sh"
         old_entry.write_bytes(old)
+        from test_installer_sets import retain_initial_layout
+        self.command(self.source, "checkout", "-qb", "historical-bootstrap")
+        (self.source / ENTRY).write_bytes(old)
+        (self.source / ENGINE).write_bytes(old_engine)
+        retain_initial_layout(self.source)
+        old_pin = self.commit(self.source)
+        self.command(self.source, "checkout", "-q", "main")
+        pin = self.pin
         for nested in (False, True):
             with self.subTest(alias="ancestor" if nested else "direct"):
                 tag = "ancestor" if nested else "direct"
@@ -463,12 +469,6 @@ fi
                 self.command(self.target, "init", "-q", "-b", "main")
                 env = dict(self.env, TMPDIR=str(scratch))
                 before = self.snapshot()
-                if (self.source / ENTRY).read_bytes() != old or (self.source / ENGINE).read_bytes() != old_engine:
-                    (self.source / ENTRY).write_bytes(old)
-                    (self.source / ENGINE).write_bytes(old_engine)
-                    old_pin = self.commit(self.source)
-                else:
-                    old_pin = self.command(self.source, "rev-parse", "HEAD").strip()
                 failed = subprocess.run([BASH, str(old_entry), "--dry-run"],
                                         cwd=self.target, env=dict(env, SCAFFOLD_REF=old_pin),
                                         capture_output=True, text=True, timeout=90)
@@ -476,19 +476,13 @@ fi
                 self.assertIn("source root or ancestor is a symlink", failed.stderr)
                 self.assertEqual(before, self.snapshot())
                 self.assertEqual([], list(scratch_physical.iterdir()))
-                if (self.source / ENTRY).read_bytes() != current or (self.source / ENGINE).read_bytes() != current_engine:
-                    (self.source / ENTRY).write_bytes(current)
-                    (self.source / ENGINE).write_bytes(current_engine)
-                    pin = self.commit(self.source)
-                else:
-                    pin = old_pin
                 self.assert_success(self.run_entry("--dry-run", ref=pin, env=env))
                 self.assertEqual(before, self.snapshot())
                 self.assertEqual([], list(scratch_physical.iterdir()))
                 applied = self.run_entry(ref=pin, env=env)
                 self.assert_success(applied)
-                self.assertIn("47 newly installed files staged", applied.stdout)
-                self.assertEqual(47, len(self.git("ls-files").splitlines()))
+                self.assertIn("49 newly installed files staged", applied.stdout)
+                self.assertEqual(49, len(self.git("ls-files").splitlines()))
                 installed = self.snapshot()
                 self.assert_success(self.run_entry(ref=pin, env=env))
                 self.assertEqual(installed, self.snapshot())

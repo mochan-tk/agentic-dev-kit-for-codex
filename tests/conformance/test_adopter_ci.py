@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SETUP = ROOT / ".github/scripts/setup-adopter-ci.py"
 SENSOR = ROOT / ".github/distribution/adopter-ci/check-adopter-ci.py"
 WORKFLOW = ROOT / ".github/distribution/adopter-ci/task-ritual.yml"
+PAYLOAD = ROOT / ".github/distribution/payload"
+GATE_WORKFLOW = ".github/workflows/kit-gate.yml"
+GATE_SENSOR = ".github/scripts/check-kit-gate.py"
 CODE = """name: Application checks
 on:
   pull_request:
@@ -138,6 +141,8 @@ for page in pages:
             ".github/adopter-ci.json", ".github/workflows/task-ritual.yml",
             ".github/scripts/check-adopter-ci.py", ".github/scripts/check-task-ritual.sh",
             ".github/workflows/application.yml")}
+        files.update({p: (self.target / p).read_bytes() for p in (GATE_WORKFLOW, GATE_SENSOR)
+                      if (self.target / p).is_file()})
         files.update(changes or {})
         tree_ids = {"": "b"*40, ".github": "d"*40,
                     ".github/workflows": "e"*40, ".github/scripts": "f"*40}
@@ -239,6 +244,99 @@ for page in pages:
         self.assertTrue(all(after[k] == v for k, v in before.items()))
         self.assertEqual(0, self.setup("--apply").returncode)
         self.assertEqual(after, self.snapshot())
+
+    def install_gate_pair(self):
+        for path in (GATE_WORKFLOW, GATE_SENSOR):
+            shutil.copyfile(PAYLOAD / path, self.target / path)
+
+    def test_reviewed_gate_coexists_with_application_and_addon(self):
+        self.install_gate_pair()
+        self.activate(retarget=False)
+        self.assertEqual(0, self.setup("--apply").returncode)
+        self.assertEqual(0, self.run_sensor("drift").returncode)
+        result = self.run_sensor()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("TASK_RITUAL_PASS", result.stdout)
+        for path in (GATE_SENSOR, GATE_WORKFLOW):
+            with self.subTest(path=path):
+                self.remote_head({path: b"# changed proposed control"})
+                result = self.run_sensor()
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("head guarded addon control changed", result.stderr)
+
+    def test_setup_refuses_partial_spoofed_and_colliding_gates(self):
+        self.install_gate_pair()
+        (self.target / GATE_SENSOR).unlink()
+        for specimen in ("partial", "wrong-checker", "wrong-workflow", "duplicate-job", "same-group"):
+            with self.subTest(specimen=specimen):
+                if specimen != "partial":
+                    self.install_gate_pair()
+                    self.code.write_text(CODE)
+                    if specimen in ("wrong-checker", "wrong-workflow"):
+                        path = GATE_SENSOR if specimen == "wrong-checker" else GATE_WORKFLOW
+                        (self.target / path).write_text("# unreviewed control")
+                    elif specimen == "duplicate-job":
+                        self.code.write_text(CODE + CODE[CODE.index("  quality:"):].replace("  quality:", "  kit-gate:"))
+                    else:
+                        self.code.write_text(CODE.replace("group: application-", "group: KIT-GATE-"))
+                before = self.snapshot()
+                self.assertNotEqual(0, self.setup("--apply").returncode)
+                self.assertEqual(before, self.snapshot())
+
+    def test_gate_introduction_on_legacy_base_requires_owner_transition(self):
+        self.activate(retarget=False)
+        pair = {path: (PAYLOAD / path).read_bytes() for path in (GATE_WORKFLOW, GATE_SENSOR)}
+        for changes in (pair, {GATE_WORKFLOW: pair[GATE_WORKFLOW]}, {GATE_SENSOR: pair[GATE_SENSOR]}):
+            with self.subTest(paths=sorted(changes)):
+                self.remote_head(changes)
+                result = self.run_sensor()
+                self.assertEqual(2, result.returncode, result.stderr)
+
+    def test_kit_disposition_skips_only_ritual_and_requires_base_classification(self):
+        self.install_gate_pair()
+        self.activate()
+        self.pr["head"].update(ref="kit/sha256-" + "a" * 64, repo=dict(id=102))
+        self.pr["body"] = ""
+        self.event["pull_request"] = copy.deepcopy(self.pr)
+        self.run["pull_requests"][0]["head"] = copy.deepcopy(self.pr["head"])
+        self.sync_evidence()
+        workflow = (PAYLOAD / GATE_WORKFLOW).read_bytes()
+        updated = workflow.replace(b"Evaluate the proposed tree as data", b"Check proposed data")
+        self.assertNotEqual(workflow, updated)
+        self.remote_head({GATE_SENSOR: b"proposed kit code must never execute", GATE_WORKFLOW: updated})
+        self.event_path.write_text(json.dumps(self.event))
+        with patch.dict(os.environ, self.env):
+            sensor = load(SENSOR, "addon_kit_disposition_test")
+            real_command = sensor.bounded_command
+            disposition = "KIT_UPGRADE"
+
+            def command(argv, **kwargs):
+                if argv[:3] == [sys.executable, "-I", str(self.target / GATE_SENSOR)]:
+                    self.assertEqual(["classify", "--root", str(self.target), "--fetch"], argv[3:])
+                    return subprocess.CompletedProcess(argv, 0, disposition + "\n", "")
+                return real_command(argv, **kwargs)
+
+            with patch.object(sensor, "bounded_command", side_effect=command):
+                self.fixture.records.write_text(json.dumps(self.api))
+                self.assertIn("TASK_EXEMPT_KIT_UPGRADE; FRESH", sensor.check(self.target))
+                self.assertNotIn("/issues/2/comments", self.fixture.calls.read_text())
+                self.remote_head({GATE_WORKFLOW: updated.replace(b"group: kit-gate-", b"group: application-")})
+                self.fixture.records.write_text(json.dumps(self.api))
+                with self.assertRaisesRegex(sensor.Fault, "producer boundary changed"):
+                    sensor.check(self.target)
+                disposition = "ORDINARY"
+                with self.assertRaisesRegex(sensor.Fault, "head guarded addon control changed"):
+                    sensor.check(self.target)
+                self.remote_head()
+                self.fixture.records.write_text(json.dumps(self.api))
+                with self.assertRaisesRegex(sensor.Fault, "Task ritual refused"):
+                    sensor.check(self.target)
+                disposition = "KIT_UPGRADE"
+                self.job["conclusion"] = self.check_run["conclusion"] = "failure"
+                self.sync_evidence()
+                self.fixture.records.write_text(json.dumps(self.api))
+                with self.assertRaisesRegex(sensor.Fault, "non-success required context"):
+                    sensor.check(self.target)
 
     def test_setup_refuses_unsupported_or_softened_wiring_before_writes(self):
         for before, after in (("reopened]", "reopened, edited]"),

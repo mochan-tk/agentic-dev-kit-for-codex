@@ -24,6 +24,19 @@ def rows_at(root):
             if line and not line.startswith("#")]
 
 
+def retain_initial_layout(root):
+    """Prepare a synthetic source for engines pinned to the initial layout."""
+    parity = json.loads((ROOT / PARITY).read_bytes())
+    original = {row["destination"] for row in parity["files"]}
+    rows = rows_at(root)
+    if not original <= {row[0] for row in rows}:
+        raise ValueError("fixture lacks an original payload path")
+    for name, _, _ in rows:
+        if name not in original:
+            (root / PAYLOAD / name).unlink()
+    (root / INVENTORY).write_text("".join("\t".join(row) + "\n" for row in rows if row[0] in original))
+
+
 def change_payload(root, additions=None, removals=(), permute=None):
     """Use the approved parity-section flow and regenerate the fixture release lock."""
     rows = [row for row in rows_at(root) if row[0] not in removals]
@@ -128,9 +141,9 @@ class ManifestSetTests(unittest.TestCase):
 
     def test_added_file_install_upgrade_delete_and_rollback(self):
         old, added = self.source("old"), self.source("added")
-        self.assertEqual(47, len(rows_at(old)), "property of this base fixture")
+        self.assertEqual(49, len(rows_at(old)), "property of this base fixture")
         change_payload(added, {EXTRA: "engine"})
-        self.assertEqual(48, len(rows_at(added)), "property of this expanded fixture")
+        self.assertEqual(50, len(rows_at(added)), "property of this expanded fixture")
         self.success(self.product(added))
         self.success(self.run_engine(added, "--apply", entry=ENTRY))
         installed = self.snapshot(self.target)
@@ -371,8 +384,8 @@ class ManifestSetTests(unittest.TestCase):
         tx = self.base / "record"
         self.success(self.upgrade(old, new, tx))
         records = self.assert_union_rows([row[0] for row in rows_at(old)], new, tx)
-        self.assertEqual(48, len(records), "this fixture changes every expanded payload entry")
-        self.assertEqual("applied\t48\n", (tx / "status").read_text())
+        self.assertEqual(50, len(records), "this fixture changes every expanded payload entry")
+        self.assertEqual("applied\t50\n", (tx / "status").read_text())
         self.success(self.rollback(new, tx))
         self.assertEqual(before, self.snapshot(self.target))
 

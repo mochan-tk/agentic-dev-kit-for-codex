@@ -1,9 +1,9 @@
 # Product scope
 
 This repository distributes the source-first Agentic Development Kit for
-Codex: 47 installable files, eight Skills, three role instruction files,
+Codex: 49 installable files, eight Skills, three role instruction files,
 Issue/PR templates, connectors, agreement/context seeds and Bash helpers.
-The payload has 32 engine, four tuned, eight instance and three seed entries.
+The payload has 34 engine, four tuned, eight instance and three seed entries.
 
 **The ChatGPT Codex desktop app is required to use this kit.** This is a
 product prerequisite for onboarding, coordination and development, not a
@@ -48,8 +48,8 @@ automatic CI integration. The failure reporter has its own
 It defaults to a draft; sending requires explicit invocation and original
 terminal consent. Installer failures print fixed guide/form links as a manual
 handoff, with no reporting download, metadata collection, prompt or submission.
-Installation does not create
-CI, configure GitHub, commit, push, run onboarding or invoke a model.
+Installation supplies the default PR gate. Enabling Actions, requiring the gate
+and configuring owner reviews are separate repository-owner operations.
 
 A separate [adopter CI companion](distribution/adopter-ci.md), invoked from a
 reviewed source checkout, previews or explicitly creates three addon files.
@@ -58,7 +58,7 @@ limited workflow form, and refuses collisions or unsupported wiring. A fixed
 read-only metadata workflow executes trusted-base controls, reuses the actual
 installed Task ritual, checks retarget freshness and observes control drift in
 base and PR-head data. Application checks remain independent. This addon is
-outside the unchanged 47-file installer/update/rollback inventory. Activation,
+outside the 49-file installer/update/rollback inventory. Activation,
 required-check settings and later guarded-file transitions remain explicit
 owner decisions; no live adopter rollout is claimed.
 
@@ -111,7 +111,7 @@ conflicting review gates, bypasses or incomplete observations remain
 non-success. Setup is an explicit consent-gated actuator; the sensor stays
 read-only and considers all contributing Rulesets.
 
-This clean product root currently contains 47 manifest-defined payload paths
+This clean product root currently contains 49 manifest-defined payload paths
 and preserves the operation-scoped upgrade/rollback format; the count is not a
 runtime layout constraint. New deletion plans refuse in v1. Bounded current
 adaptations are recorded separately from

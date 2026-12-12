@@ -43,9 +43,9 @@ class ChatTreeDeliveryTests(unittest.TestCase):
         rows = [line.split("\t") for line in
                 (ROOT / ".github/distribution/payload.v1.tsv").read_text().splitlines()
                 if line and not line.startswith("#")]
-        self.assertEqual(47, len(rows))
+        self.assertEqual(49, len(rows))
         entries = {name: (kind, digest) for name, kind, digest in rows}
-        self.assertEqual(47, len(entries))
+        self.assertEqual(49, len(entries))
         self.assertEqual(("engine", hashlib.sha256((PAYLOAD / SKILL).read_bytes()).hexdigest()),
                          entries[SKILL])
         self.assertNotIn(GUIDE, entries)

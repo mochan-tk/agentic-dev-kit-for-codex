@@ -151,6 +151,7 @@ class FinalBoundaryTests(unittest.TestCase):
         for source in (old, new):
             shutil.copytree(ROOT / PAYLOAD, source / PAYLOAD)
             (source / ".github/distribution/payload.v1.tsv").write_bytes((ROOT / ".github/distribution/payload.v1.tsv").read_bytes())
+            module("test_installer_sets").retain_initial_layout(source)
         (old / PAYLOAD / TUNING).write_bytes(old_bytes(PAYLOAD + "/" + TUNING))
         module("test_installer_update").UpdateTests.reseal(old)
         old_engine = fixture.base / "audit-engine.sh"

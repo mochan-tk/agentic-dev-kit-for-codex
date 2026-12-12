@@ -12,13 +12,13 @@
     ".github/scripts/tests/test-retarget-freshness.sh": "1f2aa1430055f6cabfae07343a99025bfbbe49c5",
     ".github/scripts/tests/test-governance-drift.sh": "08e2c281d8d2458cc4200bbf558f53bdd50e3ca5"
   },
-  "scope": "separate-opt-in-addon-preserving-all-47-payload-files",
+  "scope": "optional-task-metadata-and-retarget-checks-with-default-kit-gate",
   "evidence": "actual-local-tools-synthetic-GitHub-not-live-adopter-rollout",
   "target_files": [
     {
       "path": ".github/distribution/adopter-ci/check-adopter-ci.py",
       "mode": "100644",
-      "sha256": "f81ff40e40c9f3109c2acbfdafdaf882447729cdd658d3ea68ae3743ea3bf73d"
+      "sha256": "7f57b4473ab1ffa98554a8bfc62d780db8e5c0b454f2811d5d188d4a3b69162b"
     },
     {
       "path": ".github/distribution/adopter-ci/task-ritual.yml",
@@ -28,42 +28,42 @@
     {
       "path": ".github/scripts/setup-adopter-ci.py",
       "mode": "100644",
-      "sha256": "bc71de2c2dbc35bd7d2a53749b710e54618d7286d24784720eda261c39b4993c"
+      "sha256": "9bc5b99b37e57443402cdc2af02dcaeb05c842a727f47c9d86037854bd0f49b1"
     },
     {
       "path": "README.md",
       "mode": "100644",
-      "sha256": "50c7e568ff740b7336ff1049aa0ff00f2e80d018bfcf1abb011f2006214bf995"
+      "sha256": "772536d99a37ddfd581273412b2e55cf7f4f6485791a21ed0a9d2405a0012796"
     },
     {
       "path": "docs/distribution/adopter-ci.md",
       "mode": "100644",
-      "sha256": "0f6f3ac3a6815cde87ba889e6160a540f406959f7b2efef0f9858b6696b299cb"
+      "sha256": "2f52cf26c607f34cdf6b4bce6c54aa1fd3e6dc1fdddbe70ed6e22d46f4b30922"
     },
     {
       "path": "docs/known-limitations.md",
       "mode": "100644",
-      "sha256": "032846531eb653c2bef55b2042a5f6507a487fc4ae382700700a1237988016a7"
+      "sha256": "6df683c5df5e5d60b041373ae59ac6b0ea9a25d32ed73c215f10e3579bb24a1b"
     },
     {
       "path": "docs/product-scope.md",
       "mode": "100644",
-      "sha256": "a6b73dd47863865862d10f7b8d99fc3fd0d2366a068b2d673937780877b12f9d"
+      "sha256": "34bc96bf9d62e12dab20394102bf1317050587a95dffdeec4a5b4dd75c8c7c0a"
     },
     {
       "path": "docs/provenance.md",
       "mode": "100644",
-      "sha256": "7d17413fc51b419a1ab29a31fd7d6042dac80651d4588582ab48ecafb723a312"
+      "sha256": "384df4a1fbec8a5c6989b315dc0d12ed8d18e8018fd785cee57fc3193e38884c"
     },
     {
       "path": "tests/conformance/test_adopter_ci.py",
       "mode": "100644",
-      "sha256": "5c31532a3540f45c4b75f51fdc7a8c829584b73fc817be5d241fc0740e64c2e3"
+      "sha256": "bb75b5c615a5b830176565f8ac062f7f430da7ad7ff34ab2991cc0f9dc73d8fa"
     },
     {
       "path": "tests/conformance/test_product.py",
       "mode": "100644",
-      "sha256": "6efe7c59dea3140757ffc3c6520893342ae250fc82296627063ab9e02fa72a9e"
+      "sha256": "a5b753ffe38503a100c58c2ca7e41943ca0ff5fdb8106747e865527b9a94bade"
     }
   ]
 }
