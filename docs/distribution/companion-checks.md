@@ -23,9 +23,11 @@ protection from a hostile same-user writer or atomic filesystem observation.
 
 ## Governance: observe GitHub settings
 
-The fixed command below delivers the established profile and ruleset sensor.
-For M3 credential-tier reporting use the updated helper in a reviewed kit
-checkout, as described in [the gate guide](adopter-ci.md#credential-tiers).
+The fixed command below runs the M3 governance helper. It checks the profile
+and rulesets without declaring agent credentials, so the tier report shows
+`Tier B unverified` even when the profile checks pass. To declare credentials,
+run the helper from a reviewed checkout with the options in
+[the gate guide](adopter-ci.md#credential-tiers).
 
 Set actual repository, required check contexts, declared profile and posture:
 
@@ -65,8 +67,8 @@ conflicting residual gates are not treated as success.
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  revision=d0d0061b6cae9c67f08e9c903e2e085ff787277c
-  expected=d13d1d5607cf653757c89468b6599992fba68c3e49015ece7d1ceb38c430c023
+  revision=11d5a61a5ff3d7bae206f86d9e3c298923ace69e
+  expected=19b9e04bea89c1d487ccad785f60d3bbd7f8558a1966df0ddaa272465c5b253c
   curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 --output "$scratch/helper.sh" "https://raw.githubusercontent.com/mochan-tk/agentic-dev-kit-for-codex/$revision/.github/scripts/governance-status.sh" || exit $?
   [ -f "$scratch/helper.sh" ] && [ ! -L "$scratch/helper.sh" ] || exit 3
   if command -v sha256sum >/dev/null 2>&1; then

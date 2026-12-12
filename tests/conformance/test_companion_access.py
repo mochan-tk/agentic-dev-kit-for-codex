@@ -15,7 +15,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs/distribution/companion-checks.md"
 REVISION = "2213860cbb16bf80d80d1c388c31bc75ae12bb7e"
-GOVERNANCE_REVISION = "d0d0061b6cae9c67f08e9c903e2e085ff787277c"
+GOVERNANCE_REVISION = "11d5a61a5ff3d7bae206f86d9e3c298923ace69e"
 HELPERS = {"governance": "governance-status.sh", "worktree": "worktree-preflight.sh",
            "connectors": "check-connectors.sh"}
 

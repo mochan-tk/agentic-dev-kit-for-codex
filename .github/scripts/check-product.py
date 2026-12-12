@@ -242,7 +242,7 @@ ADOPTER_TARGETS = tuple(sorted((
 )))
 COMPANION_GUIDE = "docs/distribution/companion-checks.md"
 COMPANION_REVISION = "2213860cbb16bf80d80d1c388c31bc75ae12bb7e"
-GOVERNANCE_COMPANION_REVISION = "d0d0061b6cae9c67f08e9c903e2e085ff787277c"
+GOVERNANCE_COMPANION_REVISION = "11d5a61a5ff3d7bae206f86d9e3c298923ace69e"
 PUBLISHED_GOVERNANCE = "tests/fixtures/published-governance-status.sh"
 # Bind only the three executable guide blocks. Prose may evolve without
 # changing execution; intentional command changes need review and regressions.
@@ -596,7 +596,7 @@ def validate_companion_access(root):
                 raise ValueError("unbound helper")
             data = read_bytes(root, path)
             expected = WORKFLOW_EXPORT_DIGESTS[path] if name == "companion-governance" else rows[0]["sha256"]
-            # The published revision still serves its reviewed pre-M3 bytes.
+            # Verify the published governance pin independently of the checkout helper.
             published = digest(read_bytes(root, PUBLISHED_GOVERNANCE)) if name == "companion-governance" else expected
             revision = GOVERNANCE_COMPANION_REVISION if name == "companion-governance" else COMPANION_REVISION
             if (digest(data) != expected

@@ -77,7 +77,8 @@ needed. Regeneration establishes consistency, not permission to change behavior.
 
 M3 adds the default gate workflow and checker to the embedded pins in the
 optional standalone addon. Source validation compares both pins to the
-generated lock and the installed engine inventory. The fixed governance
-download command still carries the digest of its published historical
-helper. The product checker validates that separate digest against the
-retained release fixture until the next reviewed publication.
+generated lock and the installed engine inventory. The governance download
+command pins the published M3 helper. The product checker verifies the
+command's expected SHA-256 against `tests/fixtures/published-governance-status.sh`
+and checks the local helper separately against the lock. When moving the
+pin, refresh the fixture from the published revision before resealing.
