@@ -68,7 +68,7 @@
     {
       "path": "docs/provenance.md",
       "mode": "100644",
-      "sha256": "384df4a1fbec8a5c6989b315dc0d12ed8d18e8018fd785cee57fc3193e38884c"
+      "sha256": "fe158b391a7d526e2d243c23c6d99178467026de5a4a14bd5278335c87a15710"
     },
     {
       "path": "tests/conformance/test_ongoing_improvement.py",

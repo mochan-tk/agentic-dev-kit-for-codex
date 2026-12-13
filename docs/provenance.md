@@ -352,11 +352,11 @@ gate and shares its kit-upgrade classification. The governance companion
 adds credential-tier observations. The initial 47-file export and all
 prior accepted-old fixtures retain their original identity.
 
-The no-clone governance command remains pinned to its published revision.
-The product checker compares the command's embedded digest with the retained
-published helper in `tests/fixtures/published-governance-status.sh`. It
-separately checks the current helper against release records. The fixed
-command gains M3 tier output only after an owner publishes and repins a
-reachable revision. The [gate guide](distribution/adopter-ci.md) describes
-the adopter-side rules and the [release-lock guide](distribution/release-lock.md)
-describes publisher resealing.
+The [no-clone governance command](distribution/companion-checks.md#governance-observe-github-settings)
+pins `11d5a61a5ff3d7bae206f86d9e3c298923ace69e`, the commit that introduced
+the M3 helper. The product checker verifies the command's embedded digest
+against the published bytes in `tests/fixtures/published-governance-status.sh`
+and checks the current helper separately against release records.
+The [gate guide](distribution/adopter-ci.md) describes the adopter-side rules
+and the [release-lock guide](distribution/release-lock.md) describes publisher
+resealing.
